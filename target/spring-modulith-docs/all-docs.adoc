@@ -1,0 +1,39 @@
+== RotahueApplication
+plantuml::components.puml[,,format=svg]
+
+== Audit
+plantuml::module-audit.puml[,,format=svg]
+include::module-audit.adoc[]
+
+== Notifications
+plantuml::module-notifications.puml[,,format=svg]
+include::module-notifications.adoc[]
+
+== Shared
+plantuml::module-shared.puml[,,format=svg]
+include::module-shared.adoc[]
+
+== Identity
+plantuml::module-identity.puml[,,format=svg]
+include::module-identity.adoc[]
+
+== Org
+plantuml::module-org.puml[,,format=svg]
+include::module-org.adoc[]
+
+== Availability
+plantuml::module-availability.puml[,,format=svg]
+include::module-availability.adoc[]
+
+== Holiday
+plantuml::module-holiday.puml[,,format=svg]
+include::module-holiday.adoc[]
+
+== Scheduling
+plantuml::module-scheduling.puml[,,format=svg]
+include::module-scheduling.adoc[]
+
+== Sickcoverage
+plantuml::module-sickcoverage.puml[,,format=svg]
+include::module-sickcoverage.adoc[]
+

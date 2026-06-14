@@ -1,0 +1,27 @@
+@startuml
+title <size:24>Notifications</size>
+
+set separator none
+top to bottom direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Component>
+
+System_Boundary("RotahueApplication_boundary", "RotahueApplication", $tags="") {
+  Container_Boundary("RotahueApplication.RotahueApplication_boundary", "RotahueApplication", $tags="") {
+    Component(RotahueApplication.RotahueApplication.Notifications, "Notifications", $techn="Module", $descr="", $tags="", $link="")
+  }
+
+}
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml

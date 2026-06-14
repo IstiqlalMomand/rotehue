@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!--
+  RotaHue — shared approvals tab bar (UI prototype Screen 3).
+
+  Each approval type is its own manager page (Availability /approvals, Holiday
+  /approvals/holiday, Coverage /approvals/coverage in Step 11); this fragment links them and
+  marks the active one. The count is shown only for the active tab (each page knows its own
+  count without reaching across modules). Coverage is inert until Step 11.
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="tabs(active, count)" class="tabs">
+  <a class="tab" th:classappend="${active == 'availability'} ? 'active' : ''" th:href="@{/approvals}">
+    Availability <span class="cnt" th:if="${active == 'availability'}" th:text="${count}">0</span>
+  </a>
+  <a class="tab" th:classappend="${active == 'holiday'} ? 'active' : ''" th:href="@{/approvals/holiday}">
+    Holiday <span class="cnt" th:if="${active == 'holiday'}" th:text="${count}">0</span>
+  </a>
+  <a class="tab" th:classappend="${active == 'sick'} ? 'active' : ''" th:href="@{/approvals/sick}">
+    Sick <span class="cnt" th:if="${active == 'sick'}" th:text="${count}">0</span>
+  </a>
+  <a class="tab" th:classappend="${active == 'coverage'} ? 'active' : ''" th:href="@{/approvals/coverage}">
+    Coverage <span class="cnt" th:if="${active == 'coverage'}" th:text="${count}">0</span>
+  </a>
+</div>
+</body>
+</html>

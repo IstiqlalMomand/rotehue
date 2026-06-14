@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!--
+  RotaHue — the day-status cell (HLD §4.4): the ONE place a status is rendered.
+
+  Every status is conveyed by three redundant channels — colour (the .status-* class),
+  a distinct icon, and a text label (a shift's HH:mm–HH:mm time on a 🟩 Green cell) — plus
+  a full aria-label, so nothing depends on colour alone (Accessibility NFR). Colour/icon come
+  from the DayStatus enum; the visible `label` and `ariaLabel` are pre-composed into the
+  CellView (see Cells).
+
+  Two fragments share one source of truth:
+   • `cell`          — a full <td> (gridcell semantics, aria-label, roving tabindex) for the
+                       weekly grid's dense matrix; the inner .cell is the rounded tint box.
+   • `statusContent` — just the icon + label pair. The monthly calendar drops this inside its
+                       own .cal-tag, so the grid and the calendar can never disagree on the
+                       icon, label, or shift time for a status.
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<td th:fragment="cell(cell)" role="gridcell" tabindex="-1" th:attr="aria-label=${cell.ariaLabel()}">
+  <div class="cell" th:classappend="${cell.storeClosed() ? 'status-closed' : cell.status().cssClass()}">
+    <th:block th:replace="~{shared/_cell :: statusContent(${cell})}"></th:block>
+  </div>
+</td>
+
+<!-- A store closure (Feature 2) shows a distinct ⊘ glyph + "Closed"; otherwise the status's own icon. -->
+<th:block th:fragment="statusContent(cell)">
+  <span class="ico" aria-hidden="true" th:text="${cell.storeClosed() ? '⊘' : cell.status().icon()}">○</span>
+  <span class="lbl" th:text="${cell.label()}">—</span>
+</th:block>
+</body>
+</html>

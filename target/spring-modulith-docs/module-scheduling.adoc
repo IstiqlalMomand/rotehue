@@ -1,0 +1,22 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.rotahue.scheduling`
+|Spring components
+|_Services_
+
+* `c.r.s.OpenShifts`
+|Bean references
+|* `c.r.s.readmodel.EligibilityQuery` (in Shared)
+* `c.r.o.SchedulerSettings` (in Org)
+* `c.r.o.StaffingTargets` (in Org)
+* `c.r.o.StoreClosures` (in Org)
+* `c.r.o.EmployeeContracts` (in Org)
+* `c.r.i.Employees` (in Identity)
+* `c.r.s.readmodel.ScheduleReadModel` (in Shared)
+* `c.r.n.NotificationOutbox` (in Notifications)
+* `c.r.a.AuditService` (in Audit)
+* `c.r.o.Stores` (in Org)
+* `c.r.s.time.StoreTime` (in Shared)
+* `c.r.i.CurrentUser` (in Identity)
+|===

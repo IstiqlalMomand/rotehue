@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RotaHue — UI Prototype (Hi-Fi Mockups)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F8FAFC; --surface:#FFFFFF; --sidebar:#0F172A; --border:#E2E8F0; --border-strong:#CBD5E1;
+    --text:#0F172A; --text-2:#475569; --text-muted:#64748B;
+    --accent:#0F766E; --accent-hover:#0D9488; --accent-tint:#F0FDFA;
+    --green:#16A34A; --green-bg:#DCFCE7; --green-tx:#166534;
+    --red:#DC2626;   --red-bg:#FEE2E2;   --red-tx:#991B1B;
+    --blue:#2563EB;  --blue-bg:#DBEAFE;  --blue-tx:#1E40AF;
+    --purple:#9333EA;--purple-bg:#F3E8FF;--purple-tx:#6B21A8;
+    --amber:#CA8A04; --amber-bg:#FEF9C3; --amber-tx:#854D0E;
+    --radius:14px; --radius-sm:9px;
+    --shadow-sm:0 1px 2px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',system-ui,sans-serif;background:#EEF2F7;color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,h4{font-family:'Plus Jakarta Sans','Inter',sans-serif;letter-spacing:-.02em;line-height:1.18;color:var(--text)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+  /* ---------- Prototype index bar ---------- */
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(15,23,42,.92);backdrop-filter:blur(8px);
+    border-bottom:1px solid #1e293b;color:#fff}
+  .topbar .row{display:flex;align-items:center;gap:18px;padding:12px 28px;flex-wrap:wrap;max-width:1180px;margin:0 auto}
+  .tb-brand{display:flex;align-items:center;gap:9px;font-family:'Plus Jakarta Sans';font-weight:800;font-size:16px}
+  .tb-brand .dots{display:flex;gap:3px}
+  .tb-brand .dots span{width:9px;height:9px;border-radius:2px}
+  .tb-brand i{color:#5EEAD4;font-style:normal}
+  .tb-tag{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#5EEAD4;
+    background:rgba(94,234,212,.12);border:1px solid rgba(94,234,212,.25);padding:4px 10px;border-radius:100px}
+  .tb-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto}
+  .tb-group{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#64748B;margin:0 4px 0 8px}
+  .tb-nav a{font-size:12.5px;font-weight:500;color:#CBD5E1;text-decoration:none;padding:6px 10px;border-radius:7px}
+  .tb-nav a:hover{background:rgba(148,163,184,.15);color:#fff}
+
+  /* ---------- Page intro ---------- */
+  .intro{padding:44px 0 8px}
+  .intro h1{font-size:34px;font-weight:800;margin-bottom:10px}
+  .intro p{font-size:16px;color:var(--text-2);max-width:760px}
+  .intro .legend-strip{margin-top:20px}
+
+  /* ---------- Screen caption ---------- */
+  .screen{padding:34px 0}
+  .role-divider{display:flex;align-items:center;gap:14px;margin:26px 0 6px}
+  .role-divider .line{flex:1;height:1px;background:var(--border-strong)}
+  .role-divider .chip{font-family:'Plus Jakarta Sans';font-weight:700;font-size:13px;letter-spacing:.08em;
+    text-transform:uppercase;color:#fff;background:var(--sidebar);padding:7px 16px;border-radius:100px}
+  .frame-cap{display:flex;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .frame-cap .no{font-family:'Plus Jakarta Sans';font-weight:800;font-size:14px;color:#fff;background:var(--accent);
+    width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .frame-cap h3{font-size:21px;font-weight:700}
+  .frame-cap .route{font-family:'Inter';font-weight:600;font-size:12.5px;color:var(--accent);
+    background:var(--accent-tint);border:1px solid #CCFBF1;border-radius:6px;padding:3px 9px}
+  .frame-cap .uc{font-size:12.5px;color:var(--text-muted)}
+  .frame-cap .uc b{color:var(--text-2);font-weight:600}
+
+  /* ---------- Browser frame + app shell ---------- */
+  .mock-frame{border:1px solid var(--border-strong);border-radius:16px;overflow:hidden;
+    box-shadow:0 24px 60px -30px rgba(15,23,42,.5);background:var(--surface)}
+  .mock-topbar{height:36px;background:#0B1220;display:flex;align-items:center;gap:7px;padding:0 14px}
+  .mock-topbar .tdot{width:10px;height:10px;border-radius:50%}
+  .mock-topbar .turl{margin-left:12px;font-size:11px;color:#64748B;font-family:Inter}
+  .app{display:grid;grid-template-columns:212px 1fr;min-height:540px}
+
+  /* sidebar */
+  .side{background:var(--sidebar);padding:18px 13px;color:#fff;display:flex;flex-direction:column}
+  .side .brand{display:flex;align-items:center;gap:9px;padding:4px 8px 16px}
+  .side .brand .dots{display:flex;gap:3px}
+  .side .brand .dots span{width:9px;height:9px;border-radius:2px}
+  .side .brand .wm{font-family:'Plus Jakarta Sans';font-weight:800;font-size:15px;color:#fff}
+  .side .brand .wm i{color:#5EEAD4;font-style:normal}
+  .nav-cap{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#64748B;padding:4px 12px;margin-bottom:5px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#94A3B8;
+    font-size:13px;font-weight:500;margin-bottom:2px}
+  .nav-item .ni{width:15px;text-align:center}
+  .nav-item .badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:100px}
+  .nav-item.active{background:rgba(13,148,136,.18);color:#5EEAD4;font-weight:600}
+  .nav-sep{height:1px;background:rgba(148,163,184,.16);margin:12px 6px}
+  .side .who{margin-top:auto;display:flex;align-items:center;gap:9px;padding:10px 8px 2px;border-top:1px solid rgba(148,163,184,.16)}
+  .side .who .av{width:30px;height:30px;border-radius:50%;background:#334155;color:#CBD5E1;display:flex;
+    align-items:center;justify-content:center;font-size:12px;font-weight:700}
+  .side .who .nm{font-size:12.5px;font-weight:600;color:#E2E8F0;line-height:1.2}
+  .side .who .nm small{display:block;font-weight:500;color:#64748B;font-size:11px}
+
+  /* main */
+  .main{background:var(--bg);padding:22px 24px;overflow:auto}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:4px}
+  .head h2{font-size:22px;font-weight:700}
+  .head .sub{font-size:13px;color:var(--text-muted);margin-top:2px}
+  .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+  .btn{font-family:'Inter';font-weight:600;font-size:13px;border:none;border-radius:8px;padding:9px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+  .btn-primary{background:var(--accent);color:#fff;box-shadow:var(--shadow-sm)}
+  .btn-ghost{background:var(--surface);color:var(--text-2);border:1px solid var(--border-strong)}
+  .btn-sm{padding:6px 11px;font-size:12px}
+  .btn-danger{background:#fff;color:var(--red-tx);border:1px solid #FCA5A5}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+  .card-pad{padding:18px 20px}
+  .card-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:2px}
+  .card-sub{font-size:12.5px;color:var(--text-muted)}
+
+  .pill{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:100px;display:inline-flex;align-items:center;gap:6px}
+  .pill-draft{background:var(--amber-bg);color:var(--amber-tx)}
+  .pill-pub{background:var(--green-bg);color:var(--green-tx)}
+  .pill-pending{background:#FEF3C7;color:#92400E}
+  .pill-neutral{background:#F1F5F9;color:var(--text-2)}
+
+  .legend-strip{display:flex;gap:14px;flex-wrap:wrap;padding:10px 14px;background:var(--surface);
+    border:1px solid var(--border);border-radius:11px}
+  .legend-strip.in-app{margin:14px 0}
+  .legend-strip .ls{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--text-2)}
+  .legend-strip .ls .d{width:11px;height:11px;border-radius:3px}
+
+  /* roster (weekly grid) */
+  .roster{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);
+    border:1px solid var(--border);border-radius:12px;overflow:hidden;font-size:12px}
+  .roster th{background:#F1F5F9;font-weight:600;color:var(--text-2);padding:10px 6px;text-align:center;font-size:11px;border-bottom:1px solid var(--border)}
+  .roster th.emp{text-align:left;padding-left:15px;position:sticky;left:0;background:#F1F5F9;min-width:118px}
+  .roster th .dow{display:block;font-size:9.5px;color:var(--text-muted);font-weight:500}
+  .roster td{padding:5px;border-bottom:1px solid var(--border);text-align:center}
+  .roster td.emp{text-align:left;padding-left:15px;font-weight:600;color:var(--text);font-size:12px;
+    position:sticky;left:0;background:var(--surface);border-right:1px solid var(--border)}
+  .roster tr:last-child td{border-bottom:none}
+  .roster .emp small{display:block;font-weight:500;color:var(--text-muted);font-size:10px}
+  .cell{border-radius:6px;padding:6px 3px;font-weight:600;font-size:10.5px;font-feature-settings:"tnum";
+    display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15}
+  .cell .ico{font-size:10px}
+  .c-green{background:var(--green-bg);color:var(--green-tx)}
+  .c-red{background:var(--red-bg);color:var(--red-tx)}
+  .c-blue{background:var(--blue-bg);color:var(--blue-tx)}
+  .c-purple{background:var(--purple-bg);color:var(--purple-tx)}
+  .c-amber{background:var(--amber-bg);color:var(--amber-tx)}
+  .c-open{background:#fff;color:var(--text-muted);border:1.5px dashed #FCA5A5}
+  .c-open .ico{color:var(--red)}
+
+  /* stat chips */
+  .stats{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:12px 16px;min-width:130px}
+  .stat .v{font-family:'Plus Jakarta Sans';font-weight:700;font-size:22px}
+  .stat .l{font-size:11.5px;color:var(--text-muted);font-weight:500}
+
+  /* generic table */
+  .tbl{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);
+    border-radius:12px;overflow:hidden;font-size:13px}
+  .tbl th{background:#F8FAFC;text-align:left;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--text-muted);padding:11px 16px;border-bottom:1px solid var(--border)}
+  .tbl td{padding:12px 16px;border-bottom:1px solid var(--border);color:var(--text-2)}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl td b{color:var(--text);font-weight:600}
+
+  /* deviation bar */
+  .dev{display:flex;align-items:center;gap:9px}
+  .dev .track{width:120px;height:7px;background:#EEF2F7;border-radius:100px;overflow:hidden;position:relative}
+  .dev .fill{height:100%;border-radius:100px}
+  .dev .n{font-size:12px;font-weight:600;font-feature-settings:"tnum"}
+
+  /* tabs */
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:16px}
+  .tab{font-size:13px;font-weight:600;color:var(--text-muted);padding:10px 14px;border-bottom:2px solid transparent;display:flex;gap:7px;align-items:center}
+  .tab .cnt{background:#F1F5F9;color:var(--text-2);font-size:11px;font-weight:700;padding:0 7px;border-radius:100px}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .tab.active .cnt{background:var(--accent);color:#fff}
+
+  /* approval row */
+  .appr{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);
+    border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  .appr .av{width:38px;height:38px;border-radius:50%;background:#E2E8F0;color:var(--text-2);display:flex;
+    align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+  .appr .info{flex:1;min-width:0}
+  .appr .info .nm{font-weight:600;font-size:14px;color:var(--text)}
+  .appr .info .meta{font-size:12px;color:var(--text-muted)}
+  .daychips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+  .daychip{font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;font-feature-settings:"tnum"}
+
+  /* calendar */
+  .cal{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+  .cal-head{display:grid;grid-template-columns:repeat(7,1fr);background:#F8FAFC;border-bottom:1px solid var(--border)}
+  .cal-head div{padding:9px 0;text-align:center;font-size:10.5px;font-weight:600;letter-spacing:.05em;
+    text-transform:uppercase;color:var(--text-muted)}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+  .cal-cell{min-height:74px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:6px 7px;position:relative}
+  .cal-cell:nth-child(7n){border-right:none}
+  .cal-cell .dn{font-size:12px;font-weight:600;color:var(--text-2)}
+  .cal-cell.out{background:#FBFCFE}
+  .cal-cell.out .dn{color:#CBD5E1}
+  .cal-tag{margin-top:5px;border-radius:6px;padding:4px 6px;font-size:10.5px;font-weight:600;
+    display:flex;align-items:center;gap:4px;font-feature-settings:"tnum"}
+  .cal-cell.sel{outline:2px solid var(--red);outline-offset:-2px;background:var(--red-bg)}
+  .cal-cell.today .dn{background:var(--accent);color:#fff;width:21px;height:21px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+
+  /* meter */
+  .meter{height:12px;background:#EEF2F7;border-radius:100px;overflow:hidden;display:flex}
+  .meter span{height:100%;display:block}
+  .meter-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:9px;font-size:12px;color:var(--text-2)}
+  .meter-legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:middle;font-style:normal}
+
+  /* form bits */
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--text-2);margin-bottom:5px}
+  .field .hint{font-size:11.5px;color:var(--text-muted);font-weight:400}
+  .input{width:100%;border:1px solid var(--border-strong);border-radius:8px;padding:9px 11px;font-family:Inter;
+    font-size:13px;color:var(--text);background:#fff}
+  .stepper{display:inline-flex;align-items:center;border:1px solid var(--border-strong);border-radius:8px;overflow:hidden;background:#fff}
+  .stepper button{border:none;background:#F8FAFC;width:30px;height:34px;font-size:16px;color:var(--text-2);cursor:pointer}
+  .stepper input{width:42px;height:34px;border:none;text-align:center;font-family:Inter;font-weight:600;font-size:14px;font-feature-settings:"tnum"}
+  .toggle{width:42px;height:24px;border-radius:100px;background:var(--accent);position:relative;flex:none}
+  .toggle.off{background:#CBD5E1}
+  .toggle::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+  .toggle:not(.off)::after{left:21px}
+
+  /* shift cards / open shifts */
+  .shift-card{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:16px 18px;margin-bottom:12px;
+    display:flex;gap:16px;align-items:center}
+  .shift-card .date-badge{width:58px;height:58px;border-radius:11px;background:var(--accent-tint);border:1px solid #CCFBF1;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+  .shift-card .date-badge .d{font-family:'Plus Jakarta Sans';font-weight:800;font-size:20px;color:var(--accent);line-height:1}
+  .shift-card .date-badge .m{font-size:10px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+  .shift-card .sc-body{flex:1;min-width:0}
+  .shift-card .sc-body .t{font-weight:700;font-size:15px;color:var(--text);font-feature-settings:"tnum"}
+  .shift-card .sc-body .m{font-size:12.5px;color:var(--text-muted)}
+  .why{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--purple-tx);
+    background:var(--purple-bg);border-radius:100px;padding:3px 9px;margin-top:6px}
+
+  .note{display:flex;gap:10px;background:var(--accent-tint);border:1px solid #CCFBF1;border-left:4px solid var(--accent);
+    border-radius:9px;padding:12px 14px;font-size:13px;color:var(--text-2);margin:8px 0 16px}
+  .note .ic{color:var(--accent);font-weight:700;flex:none}
+  .note b{color:var(--text);font-weight:600}
+  .note.warn{background:#FFFBEB;border-color:#FDE68A;border-left-color:#D97706}
+  .note.warn .ic{color:#D97706}
+
+  .caption-note{font-size:13px;color:var(--text-muted);margin-top:14px;max-width:900px}
+  .caption-note b{color:var(--text-2);font-weight:600}
+
+  footer{padding:40px 0 64px;text-align:center;color:var(--text-muted);font-size:13px}
+  footer .tb-brand{justify-content:center;color:var(--text);margin-bottom:12px}
+  @media(max-width:860px){
+    .app{grid-template-columns:1fr}
+    .side{display:none}
+    .tb-nav{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ PROTOTYPE INDEX BAR ============ -->
+<div class="topbar">
+  <div class="row">
+    <span class="tb-brand">
+      <span class="dots"><span style="background:#16A34A"></span><span style="background:#DC2626"></span><span style="background:#2563EB"></span><span style="background:#9333EA"></span><span style="background:#CA8A04"></span></span>
+      Rota<i>Hue</i>
+    </span>
+    <span class="tb-tag">UI Prototype</span>
+    <nav class="tb-nav">
+      <span class="tb-group">Manager</span>
+      <a href="#s1">Grid</a><a href="#s2">Build</a><a href="#s3">Approvals</a><a href="#s4">Staffing</a>
+      <span class="tb-group">Employee</span>
+      <a href="#s5">Schedule</a><a href="#s6">Availability</a><a href="#s7">Holidays</a><a href="#s8">Open shifts</a>
+    </nav>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ============ INTRO ============ -->
+  <div class="intro">
+    <h1>RotaHue — Interface Prototype</h1>
+    <p>Eight hi-fidelity screens across both roles, rendered in the RotaHue brand system (Slate-50 canvas, Teal-700 accent, Plus Jakarta Sans + Inter). These are visual mockups to align on before implementation — every status uses colour + icon + label, and the legend stays visible on each screen.</p>
+    <div class="legend-strip" style="margin-top:20px">
+      <div class="ls"><span class="d" style="background:var(--green)"></span>▮ Assigned</div>
+      <div class="ls"><span class="d" style="background:var(--red)"></span>✕ Unavailable</div>
+      <div class="ls"><span class="d" style="background:var(--blue)"></span>✈ Holiday</div>
+      <div class="ls"><span class="d" style="background:var(--purple)"></span>✚ Sick</div>
+      <div class="ls"><span class="d" style="background:var(--amber)"></span>○ Not scheduled</div>
+    </div>
+  </div>
+
+  <div class="role-divider"><span class="chip">Manager</span><span class="line"></span></div>
+
+  <!-- ============ SCREEN 1 — WEEKLY GRID ============ -->
+  <section class="screen" id="s1">
+    <div class="frame-cap">
+      <span class="no">1</span>
+      <h3>Weekly Team Grid</h3>
+      <span class="route">/team/week</span>
+      <span class="uc">Flagship read view · <b>UC6/UC7 output</b> · NFR: legend always visible, &lt;2s load</span>
+    </div>
+    <div class="mock-frame">
+      <div class="mock-topbar"><span class="tdot" style="background:#FF5F57"></span><span class="tdot" style="background:#FEBC2E"></span><span class="tdot" style="background:#28C840"></span><span class="turl">app.rotahue.com/team/week</span></div>
+      <div class="app">
+        <aside class="side">
+          <div class="brand"><span class="dots"><span style="background:#16A34A"></span><span style="background:#DC2626"></span><span style="background:#2563EB"></span><span style="background:#9333EA"></span><span style="background:#CA8A04"></span></span><span class="wm">Rota<i>Hue</i></span></div>
+          <div class="nav-cap">Schedule</div>
+          <div class="nav-item active"><span class="ni">▦</span> Weekly grid</div>
+          <div class="nav-item"><span class="ni">▤</span> Build &amp; publish</div>
+          <div class="nav-sep"></div>
+          <div class="nav-cap">Manage</div>
+          <div class="nav-item"><span class="ni">✓</span> Approvals <span class="badge">3</span></div>
+          <div class="nav-item"><span class="ni">◷</span> Open shifts <span class="badge">2</span></div>
+          <div class="nav-item"><span class="ni">⚙</span> Staffing targets</div>
+          <div class="nav-item"><span class="ni">◔</span> Team</div>
+          <div class="who"><span class="av">JD</span><span class="nm">Jordan Diaz<small>Manager · Maple St.</small></span></div>
+        </aside>
+        <main class="main">
+          <div class="head">
+            <div><h2>Weekly Schedule</h2><div class="sub">Maple St. Store · Week of Jun 8 – 14, 2026</div></div>
+            <div class="toolbar">
+              <span class="pill pill-pub">● Published</span>
+              <button class="btn btn-ghost btn-sm">‹</button><button class="btn btn-ghost btn-sm">Today</button><button class="btn btn-ghost btn-sm">›</button>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat"><div class="v">5</div><div class="l">Staff on rota</div></div>
+            <div class="stat"><div class="v" style="color:var(--green-tx)">94%</div><div class="l">Coverage met</div></div>
+            <div class="stat"><div class="v" style="color:var(--red-tx)">2</div><div class="l">Open shifts (Wed)</div></div>
+          </div>
+          <div class="legend-strip in-app">
+            <div class="ls"><span class="d" style="background:var(--green)"></span>Assigned</div>
+            <div class="ls"><span class="d" style="background:var(--red)"></span>Unavailable</div>
+            <div class="ls"><span class="d" style="background:var(--blue)"></span>Holiday</div>
+            <div class="ls"><span class="d" style="background:var(--purple)"></span>Sick</div>
+            <div class="ls"><span class="d" style="background:var(--amber)"></span>Not scheduled</div>
+          </div>
+          <table class="roster">
+            <thead><tr><th class="emp">Employee</th>
+              <th>8<span class="dow">Mon</span></th><th>9<span class="dow">Tue</span></th><th>10<span class="dow">Wed</span></th><th>11<span class="dow">Thu</span></th><th>12<span class="dow">Fri</span></th><th>13<span class="dow">Sat</span></th><th>14<span class="dow">Sun</span></th></tr></thead>
+            <tbody>
+              <tr><td class="emp">Alex Rivera<small>120h</small></td>
+                <td><div class="cell c-green"><span class="ico">▮</span>10–15</div></td><td><div class="cell c-green"><span class="ico">▮</span>10–15</div></td><td><div class="cell c-amber"><span class="ico">○</span>—</div></td><td><div class="cell c-green"><span class="ico">▮</span>12–20</div></td><td><div class="cell c-green"><span class="ico">▮</span>12–20</div></td><td><div class="cell c-red"><span class="ico">✕</span>Off</div></td><td><div class="cell c-amber"><span class="ico">○</span>—</div></td></tr>
+              <tr><td class="emp">Priya Shah<small>85h</small></td>
+                <td><div class="cell c-blue"><span class="ico">✈</span>Hol.</div></td><td><div class="cell c-blue"><span class="ico">✈</span>Hol.</div></td><td><div class="cell c-blue"><span class="ico">✈</span>Hol.</div></td><td><div class="cell c-amber"><span class="ico">○</span>—</div></td><td><div class="cell c-green"><span class="ico">▮</span>09–14</div></td><td><div class="cell c-green"><span class="ico">▮</span>09–17</div></td><td><div class="cell c-green"><span class="ico">▮</span>10–16</div></td></tr>
+              <tr><td class="emp">Marcus Lee<small>140h</small></td>
+                <td><div class="cell c-green"><span class="ico">▮</span>08–16</div></td><td><div class="cell c-purple"><span class="ico">✚</span>Sick</div></td><td><div class="cell c-purple"><span class="ico">✚</span>Sick</div></td><td><div class="cell c-green"><span class="ico">▮</span>08–16</div></td><td><div class="cell c-green"><span class="ico">▮</span>08–16</div></td><td><div class="cell c-amber"><span class="ico">○</span>—</div></td><td><div class="cell c-red"><span class="ico">✕</span>Off</div></td></tr>
+              <tr><td class="emp">Dana Okoro<small>60h</small></td>
+                <td><div class="cell c-amber"><span class="ico">○</span>—</div></td><td><div class="cell c-green"><span class="ico">▮</span>15–20</div></td><td><div class="cell c-open"><span class="ico">＋</span>Open</div></td><td><div class="cell c-amber"><span class="ico">○</span>—</div></td><td><div class="cell c-red"><span class="ico">✕</span>Off</div></td><td><div class="cell c-green"><span class="ico">▮</span>11–19</div></td><td><div class="cell c-green"><span class="ico">▮</span>11–17</div></td></tr>
+              <tr><td class="emp">Sam Bauer<small>85h</small></td>
+                <td><div class="cell c-green"><span class="ico">▮</span>10–18</div></td><td><div class="cell c-amber"><span class="ico">○</span>—</div></td><td><div class="cell c-open"><span class="ico">＋</span>Open</div></td><td><div class="cell c-green"><span class="ico">▮</span>10–18</div></td><td><div class="cell c-amber"><span class="ico">○</span>—</div></td><td><div class="cell c-green"><span class="ico">▮</span>12–20</div></td><td><div class="cell c-blue"><span class="ico">✈</span>Hol.</div></td></tr>
+            </tbody>
+          </table>
+          <div class="note" style="margin-top:14px"><span class="ic">ⓘ</span><div><b>Wed Jun 10</b> shows two dashed <b>Open</b> cells after Marcus reported sick — RotaHue emails only the <b style="color:var(--amber-tx)">Not-scheduled</b> staff (Alex, Dana on other slots) to volunteer.</div></div>
+        </main>
+      </div>
+    </div>
+    <p class="caption-note"><b>Notes for build:</b> rows = employees, columns = days (per spec). Frozen name column on the left for horizontal scroll on laptops. Each cell is the shared <code>_cell</code> fragment (colour + icon + label + aria-label). Reads come from the <code>employee_day_status</code> read model. "Published" pill flips to a muted "Draft" treatment pre-publish.</p>
+  </section>
+
+  <!-- ============ SCREEN 2 — BUILD & PUBLISH ============ -->
+  <section class="screen" id="s2">
+    <div class="frame-cap">
+      <span class="no">2</span>
+      <h3>Build &amp; Publish Schedule</h3>
+      <span class="route">/team/schedule/2026-06</span>
+      <span class="uc">Generate draft · finalize times · publish · <b>UC6 / UC7</b></span>
+    </div>
+    <div class="mock-frame">
+      <div class="mock-topbar"><span class="tdot" style="background:#FF5F57"></span><span class="tdot" style="background:#FEBC2E"></span><span class="tdot" style="background:#28C840"></span><span class="turl">app.rotahue.com/team/schedule/2026-06</span></div>
+      <div class="app">
+        <aside class="side">
+          <div class="brand"><span class="dots"><span style="background:#16A34A"></span><span style="background:#DC2626"></span><span style="background:#2563EB"></span><span style="background:#9333EA"></span><span style="background:#CA8A04"></span></span><span class="wm">Rota<i>Hue</i></span></div>
+          <div class="nav-cap">Schedule</div>
+          <div class="nav-item"><span class="ni">▦</span> Weekly grid</div>
+          <div class="nav-item active"><span class="ni">▤</span> Build &amp; publish</div>
+          <div class="nav-sep"></div>
+          <div class="nav-cap">Manage</div>
+          <div class="nav-item"><span class="ni">✓</span> Approvals <span class="badge">3</span></div>
+          <div class="nav-item"><span class="ni">◷</span> Open shifts <span class="badge">2</span></div>
+          <div class="nav-item"><span class="ni">⚙</span> Staffing targets</div>
+          <div class="nav-item"><span class="ni">◔</span> Team</div>
+          <div class="who"><span class="av">JD</span><span class="nm">Jordan Diaz<small>Manager · Maple St.</small></span></div>
+        </aside>
+        <main class="main">
+          <div class="head">
+            <div><h2>June 2026 Schedule</h2><div class="sub">Draft generated 2 min ago · not yet visible to staff</div></div>
+            <div class="toolbar">
+              <span class="pill pill-draft">● Draft</span>
+              <button class="btn btn-ghost">↻ Regenerate</button>
+              <button class="btn btn-primary">Publish schedule</button>
+            </div>
+          </div>
+          <div class="note warn"><span class="ic">⚠</span><div><b>Review before publishing.</b> The generator produced a draft only — it never auto-publishes. 2 days are understaffed and 1 employee is over their contract target. Resolve or accept, then publish.</div></div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="card card-pad">
+              <div class="card-title">⚑ Understaffed days <span class="pill pill-pending" style="margin-left:auto">2 to resolve</span></div>
+              <div class="card-sub" style="margin-bottom:12px">Target headcount not met — assign or lower the target.</div>
+              <table class="tbl" style="border:none">
+                <tr><td style="padding-left:0"><b>Wed, Jun 10</b><br><span style="font-size:12px;color:var(--text-muted)">Need 5 · have 4</span></td><td><span class="daychip c-red">short by 1</span></td><td style="text-align:right;padding-right:0"><button class="btn btn-ghost btn-sm">Assign</button></td></tr>
+                <tr><td style="padding-left:0"><b>Sat, Jun 20</b><br><span style="font-size:12px;color:var(--text-muted)">Need 6 · have 5</span></td><td><span class="daychip c-red">short by 1</span></td><td style="text-align:right;padding-right:0"><button class="btn btn-ghost btn-sm">Assign</button></td></tr>
+              </table>
+            </div>
+            <div class="card card-pad">
+              <div class="card-title">⚖ Contract deviations</div>
+              <div class="card-sub" style="margin-bottom:14px">Assigned shifts vs target (±10% tolerance).</div>
+              <table class="tbl" style="border:none;font-size:12.5px">
+                <tr><td style="padding-left:0">Alex Rivera</td><td><div class="dev"><div class="track"><div class="fill" style="width:96%;background:var(--green)"></div></div><span class="n" style="color:var(--green-tx)">15/15</span></div></td></tr>
+                <tr><td style="padding-left:0">Marcus Lee</td><td><div class="dev"><div class="track"><div class="fill" style="width:100%;background:var(--amber)"></div></div><span class="n" style="color:var(--amber-tx)">20/18 ▲</span></div></td></tr>
+                <tr><td style="padding-left:0">Dana Okoro</td><td><div class="dev"><div class="track"><div class="fill" style="width:78%;background:var(--amber)"></div></div><span class="n" style="color:var(--amber-tx)">7/9 ▼</span></div></td></tr>
+                <tr><td style="padding-left:0">Sam Bauer</td><td><div class="dev"><div class="track"><div class="fill" style="width:94%;background:var(--green)"></div></div><span class="n" style="color:var(--green-tx)">11/11</span></div></td></tr>
+              </table>
+            </div>
+          </div>
+
+          <div class="card card-pad" style="margin-top:16px">
+            <div class="card-title">🕑 Finalize shift times <span style="margin-left:auto;font-size:11.5px;font-weight:500;color:var(--text-muted)">Engine picks the day · you set exact hours</span></div>
+            <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:12px;align-items:end;margin-top:12px">
+              <div class="field" style="margin:0"><label>Employee · Day</label><div class="input" style="display:flex;align-items:center;gap:8px"><span class="daychip c-green" style="margin:0">▮</span> Alex Rivera — Thu, Jun 11</div></div>
+              <div class="field" style="margin:0"><label>Start</label><input class="input" value="12:00"></div>
+              <div class="field" style="margin:0"><label>End</label><input class="input" value="20:00"></div>
+              <button class="btn btn-primary" style="height:38px">Save time</button>
+            </div>
+            <div style="font-size:12px;color:var(--green-tx);margin-top:9px">✓ 8.0h · within 4–10h shift limits · no conflict with hard blocks</div>
+          </div>
+          <div class="note" style="margin-top:16px"><span class="ic">ⓘ</span><div>Publishing is <b>atomic</b> — the whole month publishes cleanly or not at all (UC7 minimal guarantee), then staff are notified.</div></div>
+        </main>
+      </div>
+    </div>
+    <p class="caption-note"><b>Notes for build:</b> the gaps/deviations panel is rendered straight from the engine's <code>SchedulingResult</code> (understaffedDays + deviations). DRAFT state uses a persistent banner + amber pill so it's unmistakable from Published. Shift-time editor validates against <code>[min,max]_shift_hours</code> and hard blocks before enabling save.</p>
+  </section>
+
+  <!-- ============ SCREEN 3 — APPROVALS ============ -->
+  <section class="screen" id="s3">
+    <div class="frame-cap">
+      <span class="no">3</span>
+      <h3>Approvals Queue</h3>
+      <span class="route">/approvals</span>
+      <span class="uc">Availability · Holiday · Coverage · <b>UC2 / UC4 / UC11</b></span>
+    </div>
+    <div class="mock-frame">
+      <div class="mock-topbar"><span class="tdot" style="background:#FF5F57"></span><span class="tdot" style="background:#FEBC2E"></span><span class="tdot" style="background:#28C840"></span><span class="turl">app.rotahue.com/approvals</span></div>
+      <div class="app">
+        <aside class="side">
+          <div class="brand"><span class="dots"><span style="background:#16A34A"></span><span style="background:#DC2626"></span><span style="background:#2563EB"></span><span style="background:#9333EA"></span><span style="background:#CA8A04"></span></span><span class="wm">Rota<i>Hue</i></span></div>
+          <div class="nav-cap">Schedule</div>
+          <div class="nav-item"><span class="ni">▦</span> Weekly grid</div>
+          <div class="nav-item"><span class="ni">▤</span> Build &amp; publish</div>
+          <div class="nav-sep"></div>
+          <div class="nav-cap">Manage</div>
+          <div class="nav-item active"><span class="ni">✓</span> Approvals <span class="badge">3</span></div>
+          <div class="nav-item"><span class="ni">◷</span> Open shifts <span class="badge">2</span></div>
+          <div class="nav-item"><span class="ni">⚙</span> Staffing targets</div>
+          <div class="nav-item"><span class="ni">◔</span> Team</div>
+          <div class="who"><span class="av">JD</span><span class="nm">Jordan Diaz<small>Manager · Maple St.</small></span></div>
+        </aside>
+        <main class="main">
+          <div class="head"><div><h2>Approvals</h2><div class="sub">6 items waiting on you</div></div></div>
+          <div class="tabs">
+            <div class="tab active">Availability <span class="cnt">3</span></div>
+            <div class="tab">Holiday <span class="cnt">2</span></div>
+            <div class="tab">Coverage <span class="cnt">1</span></div>
+          </div>
+
+          <div class="appr">
+            <span class="av">AR</span>
+            <div class="info">
+              <div class="nm">Alex Rivera <span class="pill pill-pending" style="margin-left:6px">Pending</span></div>
+              <div class="meta">Unavailability for <b>July 2026</b> · submitted Jun 11</div>
+              <div class="daychips"><span class="daychip c-red">Jul 4</span><span class="daychip c-red">Jul 5</span><span class="daychip c-red">Jul 18</span><span class="daychip c-red">Jul 19</span></div>
+            </div>
+            <div style="display:flex;gap:8px"><button class="btn btn-danger btn-sm">Reject</button><button class="btn btn-primary btn-sm">Approve all</button></div>
+          </div>
+
+          <div class="appr">
+            <span class="av">DO</span>
+            <div class="info">
+              <div class="nm">Dana Okoro <span class="pill pill-pending" style="margin-left:6px">Pending</span></div>
+              <div class="meta">Unavailability for <b>July 2026</b> · submitted Jun 10</div>
+              <div class="daychips"><span class="daychip c-red">Jul 12</span><span class="daychip c-red">Jul 13</span><span class="daychip c-amber" title="conflicts with assigned shift">Jul 26 ⚠</span></div>
+            </div>
+            <div style="display:flex;gap:8px"><button class="btn btn-danger btn-sm">Reject</button><button class="btn btn-primary btn-sm">Approve…</button></div>
+          </div>
+          <div class="note warn" style="margin-top:2px"><span class="ic">⚠</span><div>Partial approval supported: <b>Jul 26</b> conflicts with an existing assignment — approve the other days and resolve this one, or vacate the shift (precedence rule).</div></div>
+
+          <div class="appr" style="margin-top:10px">
+            <span class="av">SB</span>
+            <div class="info">
+              <div class="nm">Sam Bauer <span class="pill pill-pending" style="margin-left:6px">Pending</span></div>
+              <div class="meta">Unavailability for <b>July 2026</b> · submitted Jun 9</div>
+              <div class="daychips"><span class="daychip c-red">Jul 7</span><span class="daychip c-red">Jul 8</span></div>
+            </div>
+            <div style="display:flex;gap:8px"><button class="btn btn-danger btn-sm">Reject</button><button class="btn btn-primary btn-sm">Approve all</button></div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <p class="caption-note"><b>Notes for build:</b> one canonical row fragment reused across all three tabs. Approve performs the transition then re-renders just that row (HTMX swap). Approved availability days become 🟥 hard blocks; conflicts route to the precedence/vacate rule. Every decision writes an in-transaction audit log entry.</p>
+  </section>
+
+  <!-- ============ SCREEN 4 — STAFFING TARGETS & CONFIG ============ -->
+  <section class="screen" id="s4">
+    <div class="frame-cap">
+      <span class="no">4</span>
+      <h3>Staffing Targets &amp; Scheduler Config</h3>
+      <span class="route">/settings/staffing</span>
+      <span class="uc">Daily headcount + business rules · <b>UC5</b> · NFR: configurable rules</span>
+    </div>
+    <div class="mock-frame">
+      <div class="mock-topbar"><span class="tdot" style="background:#FF5F57"></span><span class="tdot" style="background:#FEBC2E"></span><span class="tdot" style="background:#28C840"></span><span class="turl">app.rotahue.com/settings/staffing</span></div>
+      <div class="app">
+        <aside class="side">
+          <div class="brand"><span class="dots"><span style="background:#16A34A"></span><span style="background:#DC2626"></span><span style="background:#2563EB"></span><span style="background:#9333EA"></span><span style="background:#CA8A04"></span></span><span class="wm">Rota<i>Hue</i></span></div>
+          <div class="nav-cap">Schedule</div>
+          <div class="nav-item"><span class="ni">▦</span> Weekly grid</div>
+          <div class="nav-item"><span class="ni">▤</span> Build &amp; publish</div>
+          <div class="nav-sep"></div>
+          <div class="nav-cap">Manage</div>
+          <div class="nav-item"><span class="ni">✓</span> Approvals <span class="badge">3</span></div>
+          <div class="nav-item"><span class="ni">◷</span> Open shifts <span class="badge">2</span></div>
+          <div class="nav-item active"><span class="ni">⚙</span> Staffing targets</div>
+          <div class="nav-item"><span class="ni">◔</span> Team</div>
+          <div class="who"><span class="av">JD</span><span class="nm">Jordan Diaz<small>Manager · Maple St.</small></span></div>
+        </aside>
+        <main class="main">
+          <div class="head"><div><h2>Staffing &amp; Rules</h2><div class="sub">Maple St. Store · used by the draft generator</div></div><div class="toolbar"><button class="btn btn-primary">Save changes</button></div></div>
+
+          <div class="card card-pad" style="margin-bottom:16px">
+            <div class="card-title">📅 Weekly headcount pattern</div>
+            <div class="card-sub" style="margin-bottom:14px">Required staff per day. Date overrides below take precedence.</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <div style="text-align:center"><div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:6px">MON</div><div class="stepper"><button>–</button><input value="4"><button>+</button></div></div>
+              <div style="text-align:center"><div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:6px">TUE</div><div class="stepper"><button>–</button><input value="4"><button>+</button></div></div>
+              <div style="text-align:center"><div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:6px">WED</div><div class="stepper"><button>–</button><input value="5"><button>+</button></div></div>
+              <div style="text-align:center"><div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:6px">THU</div><div class="stepper"><button>–</button><input value="5"><button>+</button></div></div>
+              <div style="text-align:center"><div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:6px">FRI</div><div class="stepper"><button>–</button><input value="6"><button>+</button></div></div>
+              <div style="text-align:center"><div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:6px">SAT</div><div class="stepper"><button>–</button><input value="6"><button>+</button></div></div>
+              <div style="text-align:center"><div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:6px">SUN</div><div class="stepper"><button>–</button><input value="5"><button>+</button></div></div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="card card-pad">
+              <div class="card-title">📌 Date overrides</div>
+              <div class="card-sub" style="margin-bottom:12px">One-off demand changes (sales, holidays).</div>
+              <table class="tbl" style="border:none;font-size:12.5px">
+                <tr><td style="padding-left:0"><b>Sat, Jun 20</b> <span style="color:var(--text-muted)">— Summer sale</span></td><td style="text-align:right;padding-right:0"><span class="daychip c-green">7 staff</span></td></tr>
+                <tr><td style="padding-left:0"><b>Sun, Jun 21</b> <span style="color:var(--text-muted)">— Sale day 2</span></td><td style="text-align:right;padding-right:0"><span class="daychip c-green">7 staff</span></td></tr>
+              </table>
+              <button class="btn btn-ghost btn-sm" style="margin-top:12px">＋ Add override</button>
+            </div>
+            <div class="card card-pad">
+              <div class="card-title">⚙ Scheduler config</div>
+              <div class="card-sub" style="margin-bottom:14px">Business rules — modular &amp; per-store.</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px;color:var(--text-2)">Nominal shift length</span><div class="stepper"><button>–</button><input value="8"><button>+</button></div></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px;color:var(--text-2)">Shift hours min / max</span><span style="font-size:13px;font-weight:600;font-feature-settings:'tnum'">4h&nbsp;/&nbsp;10h</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px;color:var(--text-2)">Fairness tolerance</span><span style="font-size:13px;font-weight:600">±10%</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px;color:var(--text-2)">Max holiday days / year</span><span style="font-size:13px;font-weight:600">33</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px;color:var(--text-2)">Max consecutive holiday</span><span style="font-size:13px;font-weight:600">14 days</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0 2px"><span style="font-size:13px;color:var(--text-2)">Count holidays as calendar days</span><span class="toggle"></span></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <p class="caption-note"><b>Notes for build:</b> maps to the <code>STAFFING_TARGET</code> table (weekday pattern + date overrides resolve to one effective headcount/day) and the typed <code>SCHEDULER_CONFIG</code> object. Inputs validate non-negative integers (UC5 ext 4a). These values are exactly what <code>GenerateDraft</code> reads when building the schedule.</p>
+  </section>
+
+  <div class="role-divider"><span class="chip">Employee</span><span class="line"></span></div>
+
+  <!-- ============ SCREEN 5 — MY SCHEDULE ============ -->
+  <section class="screen" id="s5">
+    <div class="frame-cap">
+      <span class="no">5</span>
+      <h3>My Schedule (Monthly)</h3>
+      <span class="route">/me/schedule</span>
+      <span class="uc">Employee's own calendar · per-employee monthly view · <b>NFR F</b></span>
+    </div>
+    <div class="mock-frame">
+      <div class="mock-topbar"><span class="tdot" style="background:#FF5F57"></span><span class="tdot" style="background:#FEBC2E"></span><span class="tdot" style="background:#28C840"></span><span class="turl">app.rotahue.com/me/schedule</span></div>
+      <div class="app">
+        <aside class="side">
+          <div class="brand"><span class="dots"><span style="background:#16A34A"></span><span style="background:#DC2626"></span><span style="background:#2563EB"></span><span style="background:#9333EA"></span><span style="background:#CA8A04"></span></span><span class="wm">Rota<i>Hue</i></span></div>
+          <div class="nav-cap">My month</div>
+          <div class="nav-item active"><span class="ni">▦</span> My schedule</div>
+          <div class="nav-item"><span class="ni">✎</span> Availability</div>
+          <div class="nav-item"><span class="ni">✈</span> Holidays</div>
+          <div class="nav-item"><span class="ni">◷</span> Open shifts <span class="badge">2</span></div>
+          <div class="who"><span class="av">AR</span><span class="nm">Alex Rivera<small>Employee · 120h/mo</small></span></div>
+        </aside>
+        <main class="main">
+          <div class="head">
+            <div><h2>June 2026</h2><div class="sub">Maple St. Store · published schedule</div></div>
+            <div class="toolbar"><button class="btn btn-ghost btn-sm">‹</button><button class="btn btn-ghost btn-sm">›</button><button class="btn btn-ghost btn-sm">＋ Report sick</button></div>
+          </div>
+
+          <div class="card card-pad" style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
+              <span style="font-size:13px;font-weight:600;color:var(--text-2)">Hours booked this month</span>
+              <span style="font-family:'Plus Jakarta Sans';font-weight:700;font-size:15px"><span style="color:var(--green-tx)">92h</span> <span style="color:var(--text-muted);font-weight:500;font-size:13px">/ 120h target · 14 shifts</span></span>
+            </div>
+            <div class="meter"><span style="width:77%;background:var(--green)"></span></div>
+          </div>
+
+          <div class="legend-strip in-app">
+            <div class="ls"><span class="d" style="background:var(--green)"></span>Assigned</div>
+            <div class="ls"><span class="d" style="background:var(--red)"></span>Unavailable</div>
+            <div class="ls"><span class="d" style="background:var(--blue)"></span>Holiday</div>
+            <div class="ls"><span class="d" style="background:var(--purple)"></span>Sick</div>
+            <div class="ls"><span class="d" style="background:var(--amber)"></span>Not scheduled</div>
+          </div>
+
+          <div class="cal">
+            <div class="cal-head"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>
+            <div class="cal-grid">
+              <div class="cal-cell"><span class="dn">1</span><div class="cal-tag c-green">▮ 10–15</div></div>
+              <div class="cal-cell"><span class="dn">2</span><div class="cal-tag c-green">▮ 10–15</div></div>
+              <div class="cal-cell"><span class="dn">3</span></div>
+              <div class="cal-cell"><span class="dn">4</span><div class="cal-tag c-green">▮ 12–20</div></div>
+              <div class="cal-cell"><span class="dn">5</span><div class="cal-tag c-green">▮ 12–20</div></div>
+              <div class="cal-cell"><span class="dn">6</span></div>
+              <div class="cal-cell"><span class="dn">7</span></div>
+
+              <div class="cal-cell"><span class="dn">8</span><div class="cal-tag c-green">▮ 10–15</div></div>
+              <div class="cal-cell"><span class="dn">9</span><div class="cal-tag c-green">▮ 10–15</div></div>
+              <div class="cal-cell"><span class="dn">10</span></div>
+              <div class="cal-cell"><span class="dn">11</span><div class="cal-tag c-green">▮ 12–20</div></div>
+              <div class="cal-cell"><span class="dn">12</span><div class="cal-tag c-green">▮ 12–20</div></div>
+              <div class="cal-cell today"><span class="dn">13</span><div class="cal-tag c-red">✕ Off</div></div>
+              <div class="cal-cell"><span class="dn">14</span></div>
+
+              <div class="cal-cell"><span class="dn">15</span><div class="cal-tag c-green">▮ 10–15</div></div>
+              <div class="cal-cell"><span class="dn">16</span><div class="cal-tag c-green">▮ 10–15</div></div>
+              <div class="cal-cell"><span class="dn">17</span></div>
+              <div class="cal-cell"><span class="dn">18</span><div class="cal-tag c-blue">✈ Holiday</div></div>
+              <div class="cal-cell"><span class="dn">19</span><div class="cal-tag c-blue">✈ Holiday</div></div>
+              <div class="cal-cell"><span class="dn">20</span><div class="cal-tag c-green">▮ 12–20</div></div>
+              <div class="cal-cell"><span class="dn">21</span><div class="cal-tag c-green">▮ 11–19</div></div>
+
+              <div class="cal-cell"><span class="dn">22</span><div class="cal-tag c-green">▮ 10–15</div></div>
+              <div class="cal-cell"><span class="dn">23</span></div>
+              <div class="cal-cell"><span class="dn">24</span><div class="cal-tag c-green">▮ 10–18</div></div>
+              <div class="cal-cell"><span class="dn">25</span><div class="cal-tag c-green">▮ 12–20</div></div>
+              <div class="cal-cell"><span class="dn">26</span></div>
+              <div class="cal-cell"><span class="dn">27</span><div class="cal-tag c-green">▮ 12–20</div></div>
+              <div class="cal-cell"><span class="dn">28</span></div>
+
+              <div class="cal-cell"><span class="dn">29</span><div class="cal-tag c-green">▮ 10–15</div></div>
+              <div class="cal-cell"><span class="dn">30</span><div class="cal-tag c-green">▮ 10–15</div></div>
+              <div class="cal-cell out"><span class="dn">1</span></div>
+              <div class="cal-cell out"><span class="dn">2</span></div>
+              <div class="cal-cell out"><span class="dn">3</span></div>
+              <div class="cal-cell out"><span class="dn">4</span></div>
+              <div class="cal-cell out"><span class="dn">5</span></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <p class="caption-note"><b>Notes for build:</b> reuses the same day-status colour/icon/label mapping as the manager grid (one source of truth). Blank days = 🟨 Not scheduled. "Report sick" opens the date-range picker (UC8). Contract meter reads booked hours vs <code>monthly_contract_hours</code>.</p>
+  </section>
+
+  <!-- ============ SCREEN 6 — AVAILABILITY EDITOR ============ -->
+  <section class="screen" id="s6">
+    <div class="frame-cap">
+      <span class="no">6</span>
+      <h3>Availability Editor</h3>
+      <span class="route">/me/availability</span>
+      <span class="uc">Submit unavailable days (draft → submit) · <b>UC1</b> · neutral-state rule</span>
+    </div>
+    <div class="mock-frame">
+      <div class="mock-topbar"><span class="tdot" style="background:#FF5F57"></span><span class="tdot" style="background:#FEBC2E"></span><span class="tdot" style="background:#28C840"></span><span class="turl">app.rotahue.com/me/availability</span></div>
+      <div class="app">
+        <aside class="side">
+          <div class="brand"><span class="dots"><span style="background:#16A34A"></span><span style="background:#DC2626"></span><span style="background:#2563EB"></span><span style="background:#9333EA"></span><span style="background:#CA8A04"></span></span><span class="wm">Rota<i>Hue</i></span></div>
+          <div class="nav-cap">My month</div>
+          <div class="nav-item"><span class="ni">▦</span> My schedule</div>
+          <div class="nav-item active"><span class="ni">✎</span> Availability</div>
+          <div class="nav-item"><span class="ni">✈</span> Holidays</div>
+          <div class="nav-item"><span class="ni">◷</span> Open shifts <span class="badge">2</span></div>
+          <div class="who"><span class="av">AR</span><span class="nm">Alex Rivera<small>Employee · 120h/mo</small></span></div>
+        </aside>
+        <main class="main">
+          <div class="head">
+            <div><h2>Unavailability — July 2026</h2><div class="sub">Submission window closes Jun 20 · status: Draft</div></div>
+            <div class="toolbar"><span class="pill pill-draft">● Draft</span><button class="btn btn-primary">Submit for approval</button></div>
+          </div>
+
+          <div class="note"><span class="ic">ⓘ</span><div>Tap or drag to mark days you <b>can't</b> work. Days you leave blank stay <b style="color:var(--amber-tx)">Neutral (Not scheduled)</b> — you're <b>never</b> assumed available just because you didn't block them.</div></div>
+
+          <div style="display:grid;grid-template-columns:1.7fr 1fr;gap:16px">
+            <div class="cal">
+              <div class="cal-head"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>
+              <div class="cal-grid">
+                <div class="cal-cell out"><span class="dn">29</span></div>
+                <div class="cal-cell out"><span class="dn">30</span></div>
+                <div class="cal-cell"><span class="dn">1</span></div>
+                <div class="cal-cell"><span class="dn">2</span></div>
+                <div class="cal-cell"><span class="dn">3</span></div>
+                <div class="cal-cell sel"><span class="dn">4</span><div class="cal-tag c-red">✕ Unavail</div></div>
+                <div class="cal-cell sel"><span class="dn">5</span><div class="cal-tag c-red">✕ Unavail</div></div>
+
+                <div class="cal-cell"><span class="dn">6</span></div>
+                <div class="cal-cell"><span class="dn">7</span></div>
+                <div class="cal-cell"><span class="dn">8</span></div>
+                <div class="cal-cell"><span class="dn">9</span></div>
+                <div class="cal-cell"><span class="dn">10</span></div>
+                <div class="cal-cell"><span class="dn">11</span></div>
+                <div class="cal-cell"><span class="dn">12</span></div>
+
+                <div class="cal-cell"><span class="dn">13</span></div>
+                <div class="cal-cell"><span class="dn">14</span></div>
+                <div class="cal-cell"><span class="dn">15</span></div>
+                <div class="cal-cell"><span class="dn">16</span></div>
+                <div class="cal-cell"><span class="dn">17</span></div>
+                <div class="cal-cell sel"><span class="dn">18</span><div class="cal-tag c-red">✕ Unavail</div></div>
+                <div class="cal-cell sel"><span class="dn">19</span><div class="cal-tag c-red">✕ Unavail</div></div>
+
+                <div class="cal-cell"><span class="dn">20</span></div>
+                <div class="cal-cell"><span class="dn">21</span></div>
+                <div class="cal-cell"><span class="dn">22</span></div>
+                <div class="cal-cell"><span class="dn">23</span></div>
+                <div class="cal-cell"><span class="dn">24</span></div>
+                <div class="cal-cell"><span class="dn">25</span></div>
+                <div class="cal-cell"><span class="dn">26</span></div>
+
+                <div class="cal-cell"><span class="dn">27</span></div>
+                <div class="cal-cell"><span class="dn">28</span></div>
+                <div class="cal-cell"><span class="dn">29</span></div>
+                <div class="cal-cell"><span class="dn">30</span></div>
+                <div class="cal-cell"><span class="dn">31</span></div>
+                <div class="cal-cell out"><span class="dn">1</span></div>
+                <div class="cal-cell out"><span class="dn">2</span></div>
+              </div>
+            </div>
+            <div>
+              <div class="card card-pad">
+                <div class="card-title">Selected unavailable</div>
+                <div class="card-sub" style="margin-bottom:12px">4 days · becomes 🟥 once approved</div>
+                <div class="daychips" style="gap:7px"><span class="daychip c-red">Jul 4 ✕</span><span class="daychip c-red">Jul 5 ✕</span><span class="daychip c-red">Jul 18 ✕</span><span class="daychip c-red">Jul 19 ✕</span></div>
+              </div>
+              <div class="card card-pad" style="margin-top:14px">
+                <div class="card-title">What happens next</div>
+                <div style="font-size:12.5px;color:var(--text-2);line-height:1.7;margin-top:6px">
+                  1. You submit → status <b>Pending</b><br>
+                  2. Manager approves → days lock as 🟥<br>
+                  3. Scheduler will never assign those days
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <p class="caption-note"><b>Notes for build:</b> drag-to-select is the one Alpine.js component; on confirm, HTMX posts the day set and the server re-renders. Window-closed and conflict cases (UC1 ext 4a) surface inline. Critically: non-selected days are <b>not</b> stored as "available" — there is no Yellow record (the neutral-state insight from the HLD).</p>
+  </section>
+
+  <!-- ============ SCREEN 7 — HOLIDAY PLANNER ============ -->
+  <section class="screen" id="s7">
+    <div class="frame-cap">
+      <span class="no">7</span>
+      <h3>Annual Holiday Planner</h3>
+      <span class="route">/me/holidays</span>
+      <span class="uc">Multi-period leave · live 33 / 14 limits · <b>UC3</b></span>
+    </div>
+    <div class="mock-frame">
+      <div class="mock-topbar"><span class="tdot" style="background:#FF5F57"></span><span class="tdot" style="background:#FEBC2E"></span><span class="tdot" style="background:#28C840"></span><span class="turl">app.rotahue.com/me/holidays</span></div>
+      <div class="app">
+        <aside class="side">
+          <div class="brand"><span class="dots"><span style="background:#16A34A"></span><span style="background:#DC2626"></span><span style="background:#2563EB"></span><span style="background:#9333EA"></span><span style="background:#CA8A04"></span></span><span class="wm">Rota<i>Hue</i></span></div>
+          <div class="nav-cap">My month</div>
+          <div class="nav-item"><span class="ni">▦</span> My schedule</div>
+          <div class="nav-item"><span class="ni">✎</span> Availability</div>
+          <div class="nav-item active"><span class="ni">✈</span> Holidays</div>
+          <div class="nav-item"><span class="ni">◷</span> Open shifts <span class="badge">2</span></div>
+          <div class="who"><span class="av">AR</span><span class="nm">Alex Rivera<small>Employee · 120h/mo</small></span></div>
+        </aside>
+        <main class="main">
+          <div class="head"><div><h2>Annual Leave — 2027</h2><div class="sub">Planning window open · take leave in multiple separate periods</div></div></div>
+
+          <div class="card card-pad" style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px">
+              <span style="font-size:14px;font-weight:700">Annual allowance</span>
+              <span style="font-family:'Plus Jakarta Sans';font-weight:700;font-size:16px"><span style="color:var(--blue-tx)">15</span> <span style="color:var(--text-muted);font-weight:500;font-size:13px">of 33 days used · 18 remaining</span></span>
+            </div>
+            <div class="meter"><span style="width:15%;background:var(--blue)"></span><span style="width:30%;background:#FCD34D"></span></div>
+            <div class="meter-legend"><span><i style="background:var(--blue)"></i>Approved 5</span><span><i style="background:#FCD34D"></i>Pending 10</span><span><i style="background:#EEF2F7;border:1px solid var(--border)"></i>Remaining 18</span></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div>
+              <div class="card-title" style="margin-bottom:10px">Requested periods</div>
+              <div class="shift-card" style="padding:13px 15px">
+                <div class="date-badge" style="background:var(--blue-bg);border-color:#BFDBFE"><span class="d" style="color:var(--blue-tx)">5</span><span class="m" style="color:var(--blue-tx)">days</span></div>
+                <div class="sc-body"><div class="t" style="font-size:14px">Mar 9 – 13, 2027</div><div class="m">Spring break</div></div>
+                <span class="pill pill-pub">✓ Approved</span>
+              </div>
+              <div class="shift-card" style="padding:13px 15px">
+                <div class="date-badge" style="background:#FEF3C7;border-color:#FDE68A"><span class="d" style="color:#92400E">10</span><span class="m" style="color:#92400E">days</span></div>
+                <div class="sc-body"><div class="t" style="font-size:14px">Jul 6 – 17, 2027</div><div class="m">Summer holiday</div></div>
+                <span class="pill pill-pending">● Pending</span>
+              </div>
+              <div class="shift-card" style="padding:13px 15px;border-style:dashed">
+                <div class="date-badge"><span class="d">12</span><span class="m">days</span></div>
+                <div class="sc-body"><div class="t" style="font-size:14px">Aug 3 – 14, 2027</div><div class="m">Draft — this block: 12 of 14 max ✓</div></div>
+                <span class="pill pill-draft">● Draft</span>
+              </div>
+            </div>
+            <div>
+              <div class="card card-pad">
+                <div class="card-title" style="margin-bottom:12px">＋ Add a period</div>
+                <div class="field"><label>Start date</label><input class="input" value="2027-08-03"></div>
+                <div class="field"><label>End date <span class="hint">— max 14 consecutive days</span></label><input class="input" value="2027-08-14"></div>
+                <div class="note" style="margin:4px 0 14px;padding:9px 12px"><span class="ic">ⓘ</span><div style="font-size:12px">This block is <b>12 days</b> ✓ · adding it brings your year to <b>27 of 33</b>.</div></div>
+                <button class="btn btn-primary" style="width:100%;justify-content:center">Submit request</button>
+              </div>
+              <div class="caption-note" style="margin-top:12px;font-size:12px">Rules enforced live: ≤ <b>14</b> consecutive days per block · ≤ <b>33</b> days/year · no single continuous block of all leave.</div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <p class="caption-note"><b>Notes for build:</b> the live meter is an HTMX preview call to the server (authoritative on the 33/14 limits) as the range changes — turning the trickiest rules into pre-submit guidance, not a back-end rejection. Each period is one <code>daterange</code>; overlaps are blocked by a Postgres exclusion constraint. Approved periods become 🟦 global blocks across all future months.</p>
+  </section>
+
+  <!-- ============ SCREEN 8 — OPEN SHIFTS ============ -->
+  <section class="screen" id="s8">
+    <div class="frame-cap">
+      <span class="no">8</span>
+      <h3>Open Shifts — Volunteer</h3>
+      <span class="route">/me/open-shifts</span>
+      <span class="uc">Eligible coverage only · <b>UC9 / UC10</b> · targeted, no spam</span>
+    </div>
+    <div class="mock-frame">
+      <div class="mock-topbar"><span class="tdot" style="background:#FF5F57"></span><span class="tdot" style="background:#FEBC2E"></span><span class="tdot" style="background:#28C840"></span><span class="turl">app.rotahue.com/me/open-shifts</span></div>
+      <div class="app">
+        <aside class="side">
+          <div class="brand"><span class="dots"><span style="background:#16A34A"></span><span style="background:#DC2626"></span><span style="background:#2563EB"></span><span style="background:#9333EA"></span><span style="background:#CA8A04"></span></span><span class="wm">Rota<i>Hue</i></span></div>
+          <div class="nav-cap">My month</div>
+          <div class="nav-item"><span class="ni">▦</span> My schedule</div>
+          <div class="nav-item"><span class="ni">✎</span> Availability</div>
+          <div class="nav-item"><span class="ni">✈</span> Holidays</div>
+          <div class="nav-item active"><span class="ni">◷</span> Open shifts <span class="badge">2</span></div>
+          <div class="who"><span class="av">AR</span><span class="nm">Alex Rivera<small>Employee · 120h/mo</small></span></div>
+        </aside>
+        <main class="main">
+          <div class="head"><div><h2>Open Shifts You Can Cover</h2><div class="sub">2 shifts need coverage</div></div></div>
+
+          <div class="note"><span class="ic">✓</span><div>You're seeing these because you're <b style="color:var(--amber-tx)">Not scheduled (🟨)</b> on these days. Staff who are working, off, on holiday or sick aren't shown — coverage requests stay targeted.</div></div>
+
+          <div class="shift-card">
+            <div class="date-badge"><span class="d">10</span><span class="m">Wed Jun</span></div>
+            <div class="sc-body">
+              <div class="t">09:00 – 17:00 · 8h</div>
+              <div class="m">Maple St. Store · floor shift</div>
+              <span class="why">✚ Open — Marcus Lee called in sick</span>
+            </div>
+            <button class="btn btn-primary">Volunteer</button>
+          </div>
+
+          <div class="shift-card">
+            <div class="date-badge"><span class="d">10</span><span class="m">Wed Jun</span></div>
+            <div class="sc-body">
+              <div class="t">15:00 – 20:00 · 5h</div>
+              <div class="m">Maple St. Store · till shift</div>
+              <span class="why">✚ Open — Marcus Lee called in sick</span>
+            </div>
+            <div style="text-align:right"><span class="pill pill-pending">● Volunteered</span><div style="font-size:11.5px;color:var(--text-muted);margin-top:5px">Awaiting manager decision</div></div>
+          </div>
+
+          <div class="caption-note" style="margin-top:6px">Once a manager approves a volunteer, the chosen employee turns 🟩 Assigned and everyone else is told they weren't selected.</div>
+        </main>
+      </div>
+    </div>
+    <p class="caption-note"><b>Notes for build:</b> the list comes straight from the eligibility query (active employees minus assigned ∪ unavailable ∪ holiday ∪ sick for that day). "Volunteer" re-checks eligibility at click time (UC10 ext 3a); duplicate volunteering is blocked by a unique constraint. Manager approval (Screen 3 → Coverage tab) runs under a row lock to stay race-free.</p>
+  </section>
+
+  <!-- ===== END SCREENS ===== -->
+</div>
+
+<footer>
+  <div class="wrap">
+    <span class="tb-brand"><span class="dots"><span style="background:#16A34A"></span><span style="background:#DC2626"></span><span style="background:#2563EB"></span><span style="background:#9333EA"></span><span style="background:#CA8A04"></span></span>Rota<i style="color:var(--accent)">Hue</i></span><br>
+    UI prototype · 8 screens · static hi-fi mockups · brand system v1 (Slate-50 / Teal-700 · Plus Jakarta Sans + Inter)
+  </div>
+</footer>
+
+</body>
+</html>

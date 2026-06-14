@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<!--
+  RotaHue — Build & Publish (/team/schedule/{month}, UI prototype Screen 2, UC6/UC7) + the manual
+  weekly-grid editor (manual schedule editing spec).
+
+  The engine only SUGGESTS: Generate produces a DRAFT (never auto-published) and Regenerate/Clear
+  discard manual edits after a confirm. The weekly grid (days × employees) is a live editor for the
+  DRAFT — click an empty cell to assign, set/clear a shift's time, or unassign; each action persists
+  immediately and repaints just that cell (HTMX). A published month renders locked. Publish is
+  atomic and notifies staff. This editable grid is separate from the shared read-only grid, so edit
+  controls never reach employees (§3.9). Manager/assistant only.
+-->
+<html th:replace="~{layout/shell :: shell('Build & publish', 'build', ~{::content})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="content">
+
+  <div class="head">
+    <div>
+      <h1><span th:text="${build.month()}">2026-06</span> Schedule</h1>
+      <div class="sub" th:switch="${build.generated()}">
+        <span th:case="false">No shifts yet — generate a suggestion or build by hand below</span>
+        <span th:case="*" th:text="${build.published()} ? 'Published · live to staff' : 'Draft · not yet visible to staff'">Draft</span>
+      </div>
+    </div>
+    <div class="toolbar">
+      <span class="pill" th:if="${build.generated()}"
+            th:classappend="${build.published()} ? 'pill-pub' : 'pill-draft'"
+            th:text="${build.published()} ? '● Live' : '● Draft'">● Draft</span>
+      <!-- Generate/Regenerate only on a not-yet-published month; regenerating discards manual edits. -->
+      <form th:unless="${build.published()}"
+            th:action="@{/team/schedule/{m}/generate(m=${build.month()})}" method="post" style="display:inline"
+            th:attr="data-confirm=${build.generated()} ? 'Regenerate will discard your manual edits and re-suggest from scratch. Continue?' : null">
+        <button class="btn btn-ghost" type="submit" th:text="${build.generated()} ? '↻ Regenerate' : 'Generate draft'">Generate draft</button>
+      </form>
+      <form th:if="${build.generated()}"
+            th:action="@{/team/schedule/{m}/clear(m=${build.month()})}" method="post" style="display:inline"
+            data-confirm="Clear the unpublished (draft) shifts for this month? Published shifts are kept.">
+        <button class="btn btn-ghost" type="submit">Clear draft</button>
+      </form>
+      <!-- Scoped publish (Part 2): release the viewed week, two weeks, or the whole month. -->
+      <th:block th:if="${build.generated()}">
+        <form th:action="@{/team/schedule/{m}/publish(m=${build.month()})}" method="post" style="display:inline">
+          <input type="hidden" name="scope" value="week"><input type="hidden" name="week" th:value="${grid.weekStart()}">
+          <button class="btn btn-primary" type="submit">Publish this week</button>
+        </form>
+        <form th:action="@{/team/schedule/{m}/publish(m=${build.month()})}" method="post" style="display:inline">
+          <input type="hidden" name="scope" value="twoweeks"><input type="hidden" name="week" th:value="${grid.weekStart()}">
+          <button class="btn btn-ghost" type="submit">＋2 weeks</button>
+        </form>
+        <form th:action="@{/team/schedule/{m}/publish(m=${build.month()})}" method="post" style="display:inline">
+          <input type="hidden" name="scope" value="month">
+          <button class="btn btn-ghost" type="submit">Whole month</button>
+        </form>
+      </th:block>
+    </div>
+  </div>
+
+  <div class="note" th:if="${flash}"><span class="ic">✓</span><div th:text="${flash}">ok</div></div>
+  <div class="note warn" th:if="${error}"><span class="ic">⚠</span><div th:text="${error}">err</div></div>
+
+  <!-- Publication is per-shift now: the grid is always editable; Live shifts are visible to staff. -->
+  <div class="note" th:if="${grid.published()}">
+    <span class="ic">●</span>
+    <div><b>Partly live.</b> Published (<b>Live</b>) shifts are visible to staff — editing or removing one
+      notifies the affected person. Draft cells stay hidden until you publish their range.</div>
+  </div>
+  <div class="note warn" th:unless="${grid.published()}">
+    <span class="ic">✎</span>
+    <div><b>Draft — not visible to staff.</b> The engine only suggests; edit any cell by hand, then publish a
+      week, two weeks, or the whole month.</div>
+  </div>
+
+  <!-- Review panels (shown once a draft exists, engine- or hand-built). -->
+  <div th:if="${build.generated()}" class="grid-2" style="margin-bottom:16px">
+    <div class="card card-pad">
+      <div class="card-title">⚑ Understaffed days</div>
+      <div class="card-sub" style="margin-bottom:12px">Below target — assign more, or publish anyway (allowed, decision #3).</div>
+      <table class="tbl" style="border:none" th:if="${!build.understaffed().isEmpty()}">
+        <tr th:each="u : ${build.understaffed()}">
+          <td style="padding-left:0"><b th:text="${u.date()}">2026-06-10</b><br>
+            <span style="font-size:12px;color:var(--text-muted)" th:text="'Need ' + ${u.required()} + ' · have ' + ${u.assigned()}">Need 5 · have 4</span></td>
+          <td style="text-align:right;padding-right:0"><span class="daychip status-red" th:text="'short by ' + ${u.shortBy()}">short by 1</span></td>
+        </tr>
+      </table>
+      <div class="caption-note" th:if="${build.understaffed().isEmpty()}">Every day meets its target ✓</div>
+    </div>
+    <div class="card card-pad">
+      <div class="card-title">⚖ Contract deviations</div>
+      <div class="card-sub" style="margin-bottom:14px">Assigned shifts vs target.</div>
+      <table class="tbl" style="border:none;font-size:12.5px">
+        <tr th:each="d : ${build.deviations()}">
+          <td style="padding-left:0" th:text="${d.employeeName()}">Alex Rivera</td>
+          <td>
+            <div class="dev">
+              <div class="track"><div class="fill"
+                   th:style="'width:' + ${d.fillPct()} + '%;background:' + (${d.withinTolerance()} ? 'var(--green)' : 'var(--amber)')"></div></div>
+              <span class="n" th:style="'color:' + (${d.withinTolerance()} ? 'var(--green-tx)' : 'var(--amber-tx)')"
+                    th:text="${d.assignedShifts()} + '/' + ${d.targetShifts()} + ' ' + ${d.arrow()}">15/15</span>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- The editable weekly grid (days × employees). Week navigation within the month. -->
+  <div class="head" style="margin-bottom:8px">
+    <div class="sub" th:text="'Week of ' + ${grid.weekStart()} + ' – ' + ${grid.weekEnd()}">Week of …</div>
+    <div class="toolbar">
+      <a class="btn btn-ghost btn-sm" th:href="@{/team/schedule/{m}(m=${build.month()},week=${prevWeek})}">‹ Prev week</a>
+      <a class="btn btn-ghost btn-sm" th:href="@{/team/schedule/{m}(m=${build.month()},week=${nextWeek})}">Next week ›</a>
+    </div>
+  </div>
+
+  <div class="card" style="overflow-x:auto">
+    <table class="roster" role="grid" aria-label="Editable weekly schedule">
+      <thead>
+        <tr>
+          <th class="emp" scope="col">Employee</th>
+          <th th:each="d : ${grid.days()}" scope="col"
+              th:classappend="${d.today()} ? 'today' : ''" th:style="${d.inMonth()} ? '' : 'opacity:.4'">
+            <span th:text="${d.dayOfMonth()}">8</span>
+            <span class="dow" th:text="${d.dow()}">Mon</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="row : ${grid.rows()}">
+          <td class="emp" scope="row" th:text="${row.employeeName()}">Alex Rivera</td>
+          <th:block th:each="cell : ${row.cells()}">
+            <td th:replace="~{team/_gridcell :: cell}"></td>
+          </th:block>
+        </tr>
+      </tbody>
+    </table>
+    <div class="caption-note" th:if="${grid.rows().isEmpty()}">No schedulable staff in this store yet.</div>
+  </div>
+
+  <div class="note" style="margin-top:12px"><span class="ic">ⓘ</span>
+    <div>Publishing is <b>atomic</b> — the whole month publishes cleanly or not at all (UC7), then staff are notified.</div></div>
+</div>
+</body>
+</html>

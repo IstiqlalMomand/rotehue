@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!--
+  RotaHue — My Schedule (/me/schedule, UI prototype Screen 5): the employee's monthly view.
+
+  Reuses the same DayStatus colour/icon/label vocabulary as the manager grid (one source,
+  §4.4) but via the calendar's own cell markup, and shows only PUBLISHED assignments. Blank
+  in-month days are 🟨 Not scheduled (the neutral state, §2.1). A booked-vs-contract hours
+  meter sits on top.
+-->
+<html th:replace="~{layout/shell :: shell('My schedule', 'schedule', ~{::content})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="content">
+
+  <div class="head">
+    <div>
+      <h1 th:text="${monthLabel}">June 2026</h1>
+      <div class="sub" th:text="${cal.store().name()} + ' · my schedule'">Maple St. Store · my schedule</div>
+    </div>
+    <div class="toolbar">
+      <a class="btn btn-ghost btn-sm" th:href="@{/me/schedule(month=${cal.prevMonth()})}">‹</a>
+      <a class="btn btn-ghost btn-sm" th:href="@{/me/schedule}">This month</a>
+      <a class="btn btn-ghost btn-sm" th:href="@{/me/schedule(month=${cal.nextMonth()})}">›</a>
+      <a class="btn btn-ghost btn-sm" th:href="@{/me/schedule/week}">Week view</a>
+      <a class="btn btn-ghost btn-sm" th:href="@{/me/sick}">＋ Report sick</a>
+    </div>
+  </div>
+
+  <div class="note" th:if="${flash}"><span class="ic">✓</span><div th:text="${flash}">ok</div></div>
+
+  <!-- Booked hours vs monthly contract target -->
+  <div class="card card-pad" style="margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
+      <span style="font-size:13px;font-weight:600;color:var(--text-2)">Hours booked this month</span>
+      <span style="font-family:'Plus Jakarta Sans';font-weight:700;font-size:15px">
+        <span style="color:var(--green-tx)" th:text="${cal.bookedHours()} + 'h'">0h</span>
+        <span style="color:var(--text-muted);font-weight:500;font-size:13px"
+              th:text="' / ' + ${cal.contractHours()} + 'h target'"> / 120h target</span>
+      </span>
+    </div>
+    <div class="meter"><span th:style="'width:' + ${cal.meterPct()} + '%;background:var(--green)'"></span></div>
+  </div>
+
+  <div class="cal">
+    <div class="cal-head"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>
+    <div class="cal-grid">
+      <div th:each="c : ${cal.cells()}" class="cal-cell"
+           th:classappend="${c.inMonth()} ? (${c.today()} ? 'today' : '') : 'out'">
+        <span class="dn" th:text="${c.dayOfMonth()}">1</span>
+        <!-- A tag only for in-month days that carry a real status (Yellow = blank, §2.1). -->
+        <div th:if="${c.inMonth() and (c.cell().storeClosed() or c.cell().status().name() != 'YELLOW')}"
+             class="cal-tag" th:classappend="${c.cell().storeClosed() ? 'status-closed' : c.cell().status().cssClass()}"
+             th:attr="aria-label=${c.cell().ariaLabel()}">
+          <!-- Same icon + label + shift time as the manager grid (one shared fragment, §4.4). -->
+          <th:block th:replace="~{shared/_cell :: statusContent(${c.cell()})}"></th:block>
+        </div>
+        <!-- Coworkers on the employee's own working days (Feature 4); full list on hover. -->
+        <div class="cowork" th:if="${c.cell().status().name() == 'GREEN' and !c.coworkers().isEmpty()}"
+             th:attr="title='With ' + ${#strings.listJoin(c.coworkers().![name()], ', ')}">
+          with <span th:each="cw,it : ${c.coworkers()}" th:text="${cw.name()} + (${it.last} ? '' : ', ')">Priya</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

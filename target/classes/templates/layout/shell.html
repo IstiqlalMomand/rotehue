@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!--
+  RotaHue — the app shell (HLD §4.1, §4.2).
+
+  Every authenticated page is a layout that composes fragments: a page calls
+  `~{layout/shell :: shell(title, activeNav, ~{::content})}` and supplies its own
+  `content` fragment, which is dropped into <main>. The shell owns the chrome the whole
+  app shares — the dark sidebar, the ALWAYS-visible status legend (Usability NFR), the
+  CSRF meta tags HTMX reads (§4.3), and the HTMX/Alpine/app scripts.
+-->
+<html lang="en" th:fragment="shell(pageTitle, activeNav, content)" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Exposed so rotahue.js can attach the CSRF token to every HTMX request (§4.3). -->
+  <meta name="_csrf" th:content="${_csrf?.token}">
+  <meta name="_csrf_header" th:content="${_csrf?.headerName}">
+  <title th:text="${pageTitle} + ' · RotaHue'">RotaHue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/rotahue.css}">
+  <!-- Order matters (all deferred): rotahue.js registers the Alpine `rangePicker` component on
+       the `alpine:init` event, so it MUST load before alpine.min.js — which fires that event as
+       it starts. Loading it after meant the listener was registered too late and selection never
+       initialised. htmx loads first so its requests are intercepted for the CSRF header (§4.3). -->
+  <script th:src="@{/js/htmx.min.js}" defer></script>
+  <script th:src="@{/js/rotahue.js}" defer></script>
+  <script th:src="@{/js/alpine.min.js}" defer></script>
+</head>
+<body>
+  <div class="app">
+    <!-- Role-aware navigation + the persistent legend + the user chip. -->
+    <th:block th:replace="~{layout/_sidebar :: sidebar(${activeNav})}"></th:block>
+    <main class="main">
+      <!-- The page's own content fragment is inserted here. -->
+      <th:block th:replace="${content}"></th:block>
+    </main>
+  </div>
+</body>
+</html>

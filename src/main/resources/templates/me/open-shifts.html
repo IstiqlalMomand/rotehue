@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!--
+  RotaHue — Open Shifts board (/me/open-shifts, UI prototype Screen 8, UC9/UC10).
+
+  Shows only shifts this employee is eligible to cover (they're 🟨 free that day) — the
+  targeting that keeps coverage spam-free. Volunteering is an HTMX action that repaints the
+  board; once volunteered, the card shows the status instead of the button.
+-->
+<html th:replace="~{layout/shell :: shell('Open shifts', 'open-shifts', ~{::content})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="content">
+  <div class="head">
+    <div>
+      <h1>Open Shifts You Can Cover</h1>
+      <div class="sub" th:text="${shifts.size()} + ' shift(s) you could pick up'">shifts</div>
+    </div>
+  </div>
+  <div class="note">
+    <span class="ic">✓</span>
+    <div>You only see these because you're <b style="color:var(--amber-tx)">Not scheduled</b> on these days. Staff who
+      are working, off, on holiday or sick aren't shown — coverage requests stay targeted.</div>
+  </div>
+  <div th:replace="~{me/open-shifts :: board}"></div>
+</div>
+
+<!-- Re-rendered by HTMX after volunteering. -->
+<div th:fragment="board" id="open-shifts-board">
+  <div class="shift-card" th:each="s : ${shifts}">
+    <div class="date-badge">
+      <span class="d" th:text="${s.day().getDayOfMonth()}">10</span><span class="m">open</span>
+    </div>
+    <div class="sc-body">
+      <div class="t" th:text="${s.startTime() != null} ? (${s.startTime()} + '–' + ${s.endTime()}) : 'Time to be set'">09:00–17:00</div>
+      <div class="m" th:text="${s.day()}">2026-12-10</div>
+      <span class="why">✚ Open — covering for <span th:text="${s.coveringFor()}">a colleague</span></span>
+    </div>
+    <div>
+      <button class="btn btn-primary" th:unless="${s.alreadyVolunteered()}"
+              th:attr="hx-post=@{/open-shifts/{id}/volunteers(id=${s.shiftId()})}"
+              hx-target="#open-shifts-board" hx-swap="outerHTML">Volunteer</button>
+      <span th:if="${s.alreadyVolunteered()}" class="pill"
+            th:classappend="${s.myStatus() == 'SELECTED'} ? 'pill-pub' : (${s.myStatus() == 'NOT_SELECTED'} ? 'pill-neutral' : 'pill-pending')"
+            th:text="${s.myStatus() == 'SELECTED'} ? '✓ Selected' : (${s.myStatus() == 'NOT_SELECTED'} ? 'Not selected' : '● Volunteered')">● Volunteered</span>
+    </div>
+  </div>
+  <div class="caption-note" th:if="${shifts.isEmpty()}">No open shifts you can cover right now.</div>
+</div>
+</body>
+</html>

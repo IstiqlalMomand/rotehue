@@ -1,4 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  RotaHue — Maven build descriptor.
+
+  Declares the dependencies and build pipeline for the modular-monolith backend
+  described in Docs/HLD.md (§1.4 "Technology stack"). The guiding principle of the
+  stack is "Spring + PostgreSQL and little else", so each dependency below maps
+  directly onto a design decision:
+
+    • spring-boot-starter-webmvc + thymeleaf → server-rendered HTML; interactivity
+      comes from HTMX fragment swaps, so there is no separate JS build (§1.4.3).
+    • spring-boot-starter-data-jpa             → persistence over PostgreSQL (§1.4.1).
+    • flyway-core + flyway-database-postgresql → Flyway OWNS the schema. It is the
+      only place the daterange/exclusion constraints, the employee_day_status view
+      and the assignment trigger can be created — JPA cannot model them (§2.4–§2.5).
+    • spring-boot-starter-security             → RBAC role + ownership guard (§3.9).
+    • spring-boot-starter-validation           → Bean Validation at the edge (§1.6).
+    • spring-modulith-starter-core             → turns the §1.5 module boundaries from
+      a convention into a build-enforced rule (verified by ModularityTests).
+    • testcontainers (test scope)              → integration tests run against a REAL
+      PostgreSQL, because the design leans on Postgres-only features that an
+      in-memory database cannot reproduce (this replaces the H2 test dependency).
+-->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
@@ -28,12 +50,79 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
+		<!--
+		  Spring Modulith ships on its own release train (Spring Boot's BOM does not
+		  manage it). The 2.0.x line targets Spring Boot 4.0; bump this in lock-step
+		  if you upgrade the Boot parent above.
+		-->
+		<spring-modulith.version>2.0.0</spring-modulith.version>
+		<!--
+		  Spring Boot 4's BOM no longer manages the third-party org.testcontainers
+		  artifacts, so we import the Testcontainers BOM ourselves (below) to keep
+		  every testcontainers-* version aligned.
+		-->
+		<testcontainers.version>1.20.4</testcontainers.version>
 	</properties>
+
+	<dependencyManagement>
+		<dependencies>
+			<!-- Aligns every spring-modulith-* artifact to one coherent version. -->
+			<dependency>
+				<groupId>org.springframework.modulith</groupId>
+				<artifactId>spring-modulith-bom</artifactId>
+				<version>${spring-modulith.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<!-- Manages the org.testcontainers:* versions (not covered by Boot 4's BOM). -->
+			<dependency>
+				<groupId>org.testcontainers</groupId>
+				<artifactId>testcontainers-bom</artifactId>
+				<version>${testcontainers.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
 	<dependencies>
+		<!-- ===================== Web & view layer (§1.4.3) ===================== -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+		<!-- Server-side templating; HTMX/Alpine are vendored as static assets in Step 5. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-thymeleaf</artifactId>
+		</dependency>
+
+		<!-- ===================== Persistence (§1.4.1, Part 2) ===================== -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
 		</dependency>
+		<!--
+		  Flyway owns the schema. In Spring Boot 4 the Flyway AUTO-CONFIGURATION lives in
+		  its own module (spring-boot-flyway) — unlike Boot 3, where flyway-core on the
+		  classpath was enough — so this dependency is required for migrations to run on
+		  startup. flyway-core is the engine; flyway-database-postgresql adds the Postgres
+		  support Flyway 11 requires.
+		-->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-flyway</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-core</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-database-postgresql</artifactId>
+		</dependency>
+
+		<!-- ===================== Security & validation (§3.9, §1.6) ===================== -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security</artifactId>
@@ -42,11 +131,14 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-validation</artifactId>
 		</dependency>
+
+		<!-- ===================== Module-boundary enforcement (§1.5, §3.1) ===================== -->
 		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-webmvc</artifactId>
+			<groupId>org.springframework.modulith</groupId>
+			<artifactId>spring-modulith-starter-core</artifactId>
 		</dependency>
 
+		<!-- ===================== Dev & runtime ===================== -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-devtools</artifactId>
@@ -63,6 +155,8 @@
 			<artifactId>lombok</artifactId>
 			<optional>true</optional>
 		</dependency>
+
+		<!-- ===================== Test ===================== -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa-test</artifactId>
@@ -83,9 +177,33 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- Provides ApplicationModules verification + module integration-test helpers. -->
 		<dependency>
-			<groupId>com.h2database</groupId>
-			<artifactId>h2</artifactId>
+			<groupId>org.springframework.modulith</groupId>
+			<artifactId>spring-modulith-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- Generates the module diagrams + canvases (target/spring-modulith-docs) that make the
+		     §1.5 boundaries visible — the maintainability NFR as a build artifact (§1.7 Phase 5). -->
+		<dependency>
+			<groupId>org.springframework.modulith</groupId>
+			<artifactId>spring-modulith-docs</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- Testcontainers: a real PostgreSQL for integration tests (requires Docker). -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-testcontainers</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>postgresql</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>

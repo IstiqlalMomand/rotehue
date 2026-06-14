@@ -1,0 +1,15 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.rotahue.sickcoverage`
+|Bean references
+|* `c.r.s.OpenShifts` (in Scheduling)
+* `c.r.s.readmodel.EligibilityQuery` (in Shared)
+* `c.r.n.NotificationOutbox` (in Notifications)
+* `c.r.i.Employees` (in Identity)
+* `c.r.i.ApprovalAuthority` (in Identity)
+* `c.r.a.AuditService` (in Audit)
+* `c.r.i.CurrentUser` (in Identity)
+* `c.r.o.Stores` (in Org)
+* `c.r.s.time.StoreTime` (in Shared)
+|===

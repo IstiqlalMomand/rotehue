@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!--
+  RotaHue — sign-in page (Functional Requirement A: login/logout).
+
+  Standalone (it sits outside the authenticated app shell) but now styled from the shared
+  design system (rotahue.css, .auth-* classes), permitted for anonymous access via
+  /css/** in SecurityConfig. Posts to Spring Security's /login filter; Thymeleaf injects
+  the CSRF hidden field automatically because the form uses th:action (§4.3). The field
+  names username/password are Spring Security's defaults.
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in · RotaHue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/rotahue.css}">
+</head>
+<body class="auth-bg">
+  <div class="auth-card">
+    <div class="brand">
+      <span class="dots">
+        <span style="background:#16A34A"></span><span style="background:#DC2626"></span>
+        <span style="background:#2563EB"></span><span style="background:#9333EA"></span>
+        <span style="background:#CA8A04"></span>
+      </span>
+      <span class="wm">Rota<i>Hue</i></span>
+    </div>
+    <h1>Sign in</h1>
+    <div class="sub">Staff scheduling for your store</div>
+
+    <!-- Spring Security redirects here with ?error / ?logout query params. -->
+    <div class="msg msg-error" th:if="${param.error}">Invalid email or password.</div>
+    <div class="msg msg-ok" th:if="${param.logout}">You have been signed out.</div>
+    <!-- Shown after completing an invite or reset link (Account spec Parts 1 & 3). -->
+    <div class="msg msg-ok" th:if="${param.passwordSet}">Your password has been set — please sign in.</div>
+    <!-- Login throttle tripped (Account spec Part 6); neutral, reveals nothing about the account. -->
+    <div class="msg msg-error" th:if="${param.throttled}">Too many attempts. Please wait a few minutes and try again.</div>
+    <!-- Session ended elsewhere — password changed/reset, email changed, or signed out on another device (Part 5). -->
+    <div class="msg msg-ok" th:if="${param.expired}">You were signed out. Please sign in again.</div>
+
+    <form th:action="@{/login}" method="post">
+      <label for="username">Email</label>
+      <input type="email" id="username" name="username" autocomplete="username" required autofocus>
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+      <button type="submit">Sign in</button>
+    </form>
+    <div class="hint"><a th:href="@{/forgot-password}">Forgot password?</a></div>
+    <div class="hint">Demo (dev): jordan@maple.example · demo1234</div>
+  </div>
+</body>
+</html>

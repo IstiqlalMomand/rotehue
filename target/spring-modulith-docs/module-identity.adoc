@@ -1,0 +1,27 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.rotahue.identity`
+|Spring components
+|_Services_
+
+* `c.r.i.ApprovalAuthority`
+* `c.r.i.AuthTokens`
+* `c.r.i.ChangePassword`
+* `c.r.i.Credentials`
+* `c.r.i.Employees`
+* `c.r.i.PasswordReset`
+* `c.r.i.UserAdmin`
+* `c.r.i.UserDirectory`
+
+_Others_
+
+* `c.r.i.AccessPolicy`
+* `c.r.i.CurrentUser`
+* `c.r.i.PasswordPolicy`
+* `c.r.i.SessionManager`
+|Bean references
+|* `c.r.a.AuditService` (in Audit)
+* `c.r.s.time.StoreTime` (in Shared)
+* `c.r.s.ratelimit.RateLimiter` (in Shared)
+|===

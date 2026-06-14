@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!--
+  RotaHue — status legend fragments (Usability + Accessibility NFR).
+
+  Both variants iterate the DayStatus enum (the single source of the colour vocabulary,
+  §4.4) so the legend can never list a colour the app doesn't use, or vice-versa:
+    · `key`   — compact, for the dark sidebar (always visible on every page)
+    · `strip` — the light in-content bar, for screens that want it inline
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Sidebar key: dot + label, on the dark sidebar. -->
+<div th:fragment="key" class="legend-key" role="group" aria-label="Status colour legend">
+  <div class="lk" th:each="s : ${T(com.rotahue.shared.readmodel.DayStatus).values()}">
+    <span class="d" th:classappend="${s.cssClass()}" aria-hidden="true"></span>
+    <span th:text="${s.label()}">Status</span>
+  </div>
+</div>
+
+<!-- Light in-content strip: icon + label, on the canvas. -->
+<div th:fragment="strip" class="legend-strip in-app" role="group" aria-label="Status colour legend">
+  <div class="ls" th:each="s : ${T(com.rotahue.shared.readmodel.DayStatus).values()}">
+    <span class="d" th:classappend="${s.cssClass()}" aria-hidden="true"></span>
+    <span th:text="${s.icon() + ' ' + s.label()}">○ Status</span>
+  </div>
+</div>
+
+</body>
+</html>

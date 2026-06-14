@@ -1,0 +1,13 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.rotahue.holiday`
+|Bean references
+|* `c.r.o.SchedulerSettings` (in Org)
+* `c.r.i.ApprovalAuthority` (in Identity)
+* `c.r.a.AuditService` (in Audit)
+* `c.r.i.Employees` (in Identity)
+* `c.r.i.CurrentUser` (in Identity)
+* `c.r.o.Stores` (in Org)
+* `c.r.s.time.StoreTime` (in Shared)
+|===
