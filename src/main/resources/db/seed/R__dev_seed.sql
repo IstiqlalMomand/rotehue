@@ -66,3 +66,90 @@ INSERT INTO staffing_target (id, store_id, scope, specific_date, required_headco
     ('a2000000-0000-0000-0000-000000000000', '11111111-1111-1111-1111-111111111111', 'DATE_OVERRIDE', DATE '2026-06-20', 7),
     ('a2000000-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'DATE_OVERRIDE', DATE '2026-06-21', 7)
 ON CONFLICT (id) DO NOTHING;
+
+-- =====================================================================
+-- DEMO ACTIVITY — so every screen is populated on a fresh start instead of
+-- empty. All dates are computed from CURRENT_DATE, so the data always lands
+-- in "this week"/"this month" no matter when the app is run. Idempotent
+-- (fixed or deterministic ids + ON CONFLICT DO NOTHING). Time-off rows are
+-- inserted AFTER the shifts, and never collide with a working day, so the
+-- shift-assignment guard (enforce_shift_not_blocked) never trips on reload.
+-- =====================================================================
+
+-- A schedule for the current month, already published (live to staff).
+INSERT INTO schedule (id, store_id, period_month, status, generated_at, published_at)
+VALUES ('dd000000-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111',
+        date_trunc('month', CURRENT_DATE)::date, 'PUBLISHED', now(), now())
+ON CONFLICT DO NOTHING;
+
+-- This week's shifts (Monday-anchored): most PUBLISHED (live), two DRAFT (the weekend) so the
+-- manager grid shows the Live/Draft distinction. Deterministic md5 ids keep this idempotent.
+INSERT INTO shift (id, schedule_id, employee_id, day, start_time, end_time, planned_hours, status)
+SELECT md5('demo-shift-' || v.emp || '-' || (w.mon + v.off))::uuid,
+       (SELECT id FROM schedule WHERE store_id = '11111111-1111-1111-1111-111111111111'
+                                  AND period_month = date_trunc('month', CURRENT_DATE)::date),
+       v.emp::uuid, (w.mon + v.off),
+       v.st::time, v.et::time,
+       (EXTRACT(EPOCH FROM (v.et::time - v.st::time)) / 3600)::numeric(5,2), v.status
+FROM (SELECT date_trunc('week', CURRENT_DATE)::date AS mon) w,
+     (VALUES
+        ('33333333-3333-3333-3333-333333333333', 0, '09:00', '17:00', 'PUBLISHED'),
+        ('44444444-4444-4444-4444-444444444444', 0, '12:00', '20:00', 'PUBLISHED'),
+        ('55555555-5555-5555-5555-555555555555', 0, '09:00', '17:00', 'PUBLISHED'),
+        ('33333333-3333-3333-3333-333333333333', 1, '09:00', '17:00', 'PUBLISHED'),
+        ('55555555-5555-5555-5555-555555555555', 1, '12:00', '20:00', 'PUBLISHED'),
+        ('66666666-6666-6666-6666-666666666666', 1, '10:00', '14:00', 'PUBLISHED'),
+        ('44444444-4444-4444-4444-444444444444', 2, '09:00', '17:00', 'PUBLISHED'),
+        ('55555555-5555-5555-5555-555555555555', 2, '09:00', '17:00', 'PUBLISHED'),
+        ('33333333-3333-3333-3333-333333333333', 3, '12:00', '20:00', 'PUBLISHED'),
+        ('66666666-6666-6666-6666-666666666666', 3, '10:00', '14:00', 'PUBLISHED'),
+        ('77777777-7777-7777-7777-777777777777', 3, '09:00', '17:00', 'PUBLISHED'),
+        ('44444444-4444-4444-4444-444444444444', 4, '09:00', '17:00', 'PUBLISHED'),
+        ('55555555-5555-5555-5555-555555555555', 4, '12:00', '20:00', 'PUBLISHED'),
+        ('33333333-3333-3333-3333-333333333333', 4, '09:00', '17:00', 'PUBLISHED'),
+        ('33333333-3333-3333-3333-333333333333', 5, '09:00', '17:00', 'DRAFT'),
+        ('55555555-5555-5555-5555-555555555555', 6, '12:00', '20:00', 'DRAFT')
+     ) AS v(emp, off, st, et, status)
+ON CONFLICT DO NOTHING;
+
+-- An OPEN shift (Sam is out on Wednesday) awaiting coverage, with Dana volunteering — so the
+-- Coverage approvals tab and the Open shifts board both have something to act on.
+INSERT INTO shift (id, schedule_id, employee_id, day, start_time, end_time, planned_hours, status, original_employee_id)
+SELECT 'ee000000-0000-0000-0000-000000000002',
+       (SELECT id FROM schedule WHERE store_id = '11111111-1111-1111-1111-111111111111'
+                                  AND period_month = date_trunc('month', CURRENT_DATE)::date),
+       NULL, (date_trunc('week', CURRENT_DATE)::date + 2), '09:00'::time, '17:00'::time, 8.00, 'OPEN',
+       '77777777-7777-7777-7777-777777777777'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO coverage_volunteer (id, shift_id, employee_id, status)
+VALUES ('cc000000-0000-0000-0000-000000000001', 'ee000000-0000-0000-0000-000000000002',
+        '66666666-6666-6666-6666-666666666666', 'APPLIED')
+ON CONFLICT DO NOTHING;
+
+-- One pending item in each approval queue ------------------------------------------------------
+-- Sick: Sam reported sick next week — PENDING (effect already live; awaiting the mandatory review).
+INSERT INTO sick_leave (id, employee_id, period, status)
+VALUES ('aa000000-0000-0000-0000-000000000001', '77777777-7777-7777-7777-777777777777',
+        daterange((CURRENT_DATE + 8), (CURRENT_DATE + 10)), 'PENDING')
+ON CONFLICT DO NOTHING;
+
+-- Availability: Priya submitted next month's unavailability — PENDING.
+INSERT INTO availability_submission (id, employee_id, period_month, status, submitted_at)
+VALUES ('bb000000-0000-0000-0000-000000000001', '44444444-4444-4444-4444-444444444444',
+        date_trunc('month', CURRENT_DATE + INTERVAL '1 month')::date, 'PENDING', now())
+ON CONFLICT DO NOTHING;
+INSERT INTO unavailable_day (id, submission_id, day) VALUES
+    ('b0000000-0000-0000-0000-000000000001', 'bb000000-0000-0000-0000-000000000001',
+     date_trunc('month', CURRENT_DATE + INTERVAL '1 month')::date + 9),
+    ('b0000000-0000-0000-0000-000000000002', 'bb000000-0000-0000-0000-000000000001',
+     date_trunc('month', CURRENT_DATE + INTERVAL '1 month')::date + 10)
+ON CONFLICT DO NOTHING;
+
+-- Holiday: Dana requested a few days off — PENDING. Seeded directly (the November request-window
+-- guard lives in the service, not the schema), so the Holiday approvals tab has an item to act on.
+INSERT INTO holiday_request (id, employee_id, year, period, status, submitted_at)
+VALUES ('ff000000-0000-0000-0000-000000000001', '66666666-6666-6666-6666-666666666666',
+        EXTRACT(year FROM (CURRENT_DATE + 20))::int,
+        daterange((CURRENT_DATE + 20), (CURRENT_DATE + 25)), 'PENDING', now())
+ON CONFLICT DO NOTHING;
