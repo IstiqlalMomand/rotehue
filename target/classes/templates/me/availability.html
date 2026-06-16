@@ -27,6 +27,9 @@
       </div>
     </div>
     <div class="toolbar">
+      <!-- Month picker: plan ahead — submit unavailability for any upcoming month, not just next. -->
+      <a class="btn btn-ghost btn-sm" th:href="@{/me/availability(month=${editor.month().minusMonths(1).toString()})}" title="Earlier month">‹ <span th:text="${editor.month().minusMonths(1)}">2026-06</span></a>
+      <a class="btn btn-ghost btn-sm" th:href="@{/me/availability(month=${editor.month().plusMonths(1).toString()})}" title="Later month"><span th:text="${editor.month().plusMonths(1)}">2026-08</span> ›</a>
       <span class="pill"
             th:classappend="${editor.status().name() == 'PENDING'} ? 'pill-pending' : (${editor.status().name() == 'APPROVED'} ? 'pill-pub' : (${editor.status().name() == 'REJECTED'} ? 'pill-neutral' : 'pill-draft'))"
             th:text="${editor.status()}">Draft</span>
@@ -40,7 +43,8 @@
   <div class="note">
     <span class="ic">ⓘ</span>
     <div>Tap or drag to mark days you <b>can't</b> work. Days you leave blank stay
-      <b style="color:var(--amber-tx)">Not scheduled</b> — you're <b>never</b> assumed available.</div>
+      <b style="color:var(--amber-tx)">Not scheduled</b> — you're <b>never</b> assumed available.
+      Use <b>‹ ›</b> above to plan ahead for any upcoming month.</div>
   </div>
 
   <!-- Editable: the Alpine drag-to-select picker. -->

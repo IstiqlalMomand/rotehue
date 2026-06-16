@@ -137,8 +137,10 @@ public class MyScheduleController {
 
 		List<EmployeeSummary> roster = employees.activeEmployees(storeId);
 		Map<UUID, Integer> hours = contracts.monthlyContractHours(roster.stream().map(EmployeeSummary::id).toList());
+		// Full team colours (🟪 sick / 🟦 holiday / 🟥 unavailable + published 🟩), so employees see
+		// who's off — not just who's working. Green is published-only, so a draft rota never leaks.
 		Map<UUID, Map<LocalDate, DayStatusView>> published = byEmployeeAndDay(
-				readModel.publishedAssignmentsForStore(storeId, weekStart, weekEnd));
+				readModel.publishedStatusesForStore(storeId, weekStart, weekEnd));
 		Set<LocalDate> closedDays = storeClosures.closedDays(storeId, weekStart, weekEnd);
 
 		List<WeekGridView.Day> days = new ArrayList<>();

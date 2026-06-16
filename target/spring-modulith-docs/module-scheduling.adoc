@@ -19,4 +19,5 @@
 * `c.r.o.Stores` (in Org)
 * `c.r.s.time.StoreTime` (in Shared)
 * `c.r.i.CurrentUser` (in Identity)
+* `c.r.a.MonthlyUnavailability` (in Availability)
 |===

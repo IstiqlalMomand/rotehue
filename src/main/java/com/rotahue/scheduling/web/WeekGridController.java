@@ -128,14 +128,42 @@ public class WeekGridController {
 		return "team/week";
 	}
 
-	/** Publishes exactly the visible week (scoped publish, may span two months); notifies staff. */
+	/**
+	 * Releases a scope of the rota to employees, anchored on the viewed week: this week, the next two
+	 * weeks, the whole calendar month containing it, or a custom date range. This is the single
+	 * release-to-staff point — Build &amp; Publish only hands the draft here. A published range stays
+	 * editable and re-notifies on change (Part 1); the publish may span two months.
+	 */
 	@PostMapping("/team/week/publish")
 	public String publishWeek(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate weekStart,
+			@RequestParam(defaultValue = "week") String scope,
+			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
+			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
 			RedirectAttributes ra) {
-		LocalDate weekEnd = weekStart.plusDays(6);
+		LocalDate from;
+		LocalDate to;
+		switch (scope) {
+			case "twoweeks" -> {
+				from = weekStart;
+				to = weekStart.plusDays(13);
+			}
+			case "month" -> {
+				YearMonth ym = YearMonth.from(weekStart);
+				from = ym.atDay(1);
+				to = ym.atEndOfMonth();
+			}
+			case "custom" -> {
+				from = fromDate;
+				to = toDate;
+			}
+			default -> {
+				from = weekStart;
+				to = weekStart.plusDays(6);
+			}
+		}
 		try {
-			scheduling.publishRange(currentUser.storeId(), currentUser.id(), weekStart, weekEnd);
-			ra.addFlashAttribute("flash", "Published " + weekStart + " – " + weekEnd + " — affected staff notified.");
+			scheduling.publishRange(currentUser.storeId(), currentUser.id(), from, to);
+			ra.addFlashAttribute("flash", "Published " + from + " – " + to + " — affected staff have been notified.");
 		} catch (DomainException | OptimisticLockingFailureException e) {
 			ra.addFlashAttribute("error", "Could not publish: " + e.getMessage());
 		}

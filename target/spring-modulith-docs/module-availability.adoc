@@ -2,6 +2,10 @@
 |===
 |Base package
 |`com.rotahue.availability`
+|Spring components
+|_Services_
+
+* `c.r.a.MonthlyUnavailability`
 |Bean references
 |* `c.r.i.ApprovalAuthority` (in Identity)
 * `c.r.a.AuditService` (in Audit)

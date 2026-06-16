@@ -23,18 +23,24 @@ System_Boundary("RotahueApplication_boundary", "RotahueApplication", $tags="") {
     Component(RotahueApplication.RotahueApplication.Shared, "Shared", $techn="Module", $descr="", $tags="", $link="")
     Component(RotahueApplication.RotahueApplication.Identity, "Identity", $techn="Module", $descr="", $tags="", $link="")
     Component(RotahueApplication.RotahueApplication.Org, "Org", $techn="Module", $descr="", $tags="", $link="")
+    Component(RotahueApplication.RotahueApplication.Availability, "Availability", $techn="Module", $descr="", $tags="", $link="")
   }
 
 }
 
+Rel(RotahueApplication.RotahueApplication.Org, RotahueApplication.RotahueApplication.Shared, "depends on", $techn="", $tags="", $link="")
+Rel(RotahueApplication.RotahueApplication.Org, RotahueApplication.RotahueApplication.Identity, "uses", $techn="", $tags="", $link="")
+Rel(RotahueApplication.RotahueApplication.Org, RotahueApplication.RotahueApplication.Audit, "uses", $techn="", $tags="", $link="")
+Rel(RotahueApplication.RotahueApplication.Availability, RotahueApplication.RotahueApplication.Identity, "uses", $techn="", $tags="", $link="")
+Rel(RotahueApplication.RotahueApplication.Availability, RotahueApplication.RotahueApplication.Audit, "uses", $techn="", $tags="", $link="")
+Rel(RotahueApplication.RotahueApplication.Availability, RotahueApplication.RotahueApplication.Org, "uses", $techn="", $tags="", $link="")
+Rel(RotahueApplication.RotahueApplication.Availability, RotahueApplication.RotahueApplication.Shared, "uses", $techn="", $tags="", $link="")
 Rel(RotahueApplication.RotahueApplication.Scheduling, RotahueApplication.RotahueApplication.Shared, "uses", $techn="", $tags="", $link="")
 Rel(RotahueApplication.RotahueApplication.Scheduling, RotahueApplication.RotahueApplication.Org, "uses", $techn="", $tags="", $link="")
 Rel(RotahueApplication.RotahueApplication.Scheduling, RotahueApplication.RotahueApplication.Identity, "uses", $techn="", $tags="", $link="")
 Rel(RotahueApplication.RotahueApplication.Scheduling, RotahueApplication.RotahueApplication.Notifications, "uses", $techn="", $tags="", $link="")
 Rel(RotahueApplication.RotahueApplication.Scheduling, RotahueApplication.RotahueApplication.Audit, "uses", $techn="", $tags="", $link="")
-Rel(RotahueApplication.RotahueApplication.Org, RotahueApplication.RotahueApplication.Shared, "depends on", $techn="", $tags="", $link="")
-Rel(RotahueApplication.RotahueApplication.Org, RotahueApplication.RotahueApplication.Identity, "uses", $techn="", $tags="", $link="")
-Rel(RotahueApplication.RotahueApplication.Org, RotahueApplication.RotahueApplication.Audit, "uses", $techn="", $tags="", $link="")
+Rel(RotahueApplication.RotahueApplication.Scheduling, RotahueApplication.RotahueApplication.Availability, "uses", $techn="", $tags="", $link="")
 Rel(RotahueApplication.RotahueApplication.Identity, RotahueApplication.RotahueApplication.Audit, "uses", $techn="", $tags="", $link="")
 Rel(RotahueApplication.RotahueApplication.Identity, RotahueApplication.RotahueApplication.Shared, "uses", $techn="", $tags="", $link="")
 

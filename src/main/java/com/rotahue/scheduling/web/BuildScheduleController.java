@@ -38,9 +38,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.rotahue.availability.EmployeeUnavailability;
+import com.rotahue.availability.MonthlyUnavailability;
 import com.rotahue.identity.CurrentUser;
 import com.rotahue.identity.EmployeeSummary;
 import com.rotahue.identity.Employees;
+import com.rotahue.org.EmployeeContracts;
 import com.rotahue.org.StoreClosures;
 import com.rotahue.org.StoreView;
 import com.rotahue.org.Stores;
@@ -65,9 +68,12 @@ public class BuildScheduleController {
 	private final Stores stores;
 	private final StoreTime storeTime;
 	private final CurrentUser currentUser;
+	private final MonthlyUnavailability availability;
+	private final EmployeeContracts contracts;
 
 	public BuildScheduleController(SchedulingService scheduling, ScheduleReadModel readModel, Employees employees,
-			StoreClosures storeClosures, Stores stores, StoreTime storeTime, CurrentUser currentUser) {
+			StoreClosures storeClosures, Stores stores, StoreTime storeTime, CurrentUser currentUser,
+			MonthlyUnavailability availability, EmployeeContracts contracts) {
 		this.scheduling = scheduling;
 		this.readModel = readModel;
 		this.employees = employees;
@@ -75,6 +81,8 @@ public class BuildScheduleController {
 		this.stores = stores;
 		this.storeTime = storeTime;
 		this.currentUser = currentUser;
+		this.availability = availability;
+		this.contracts = contracts;
 	}
 
 	@GetMapping("/team/schedule/{month}")
@@ -87,6 +95,8 @@ public class BuildScheduleController {
 		model.addAttribute("grid", editGrid(currentUser.storeId(), ym, weekStart));
 		model.addAttribute("prevWeek", weekStart.minusDays(7));
 		model.addAttribute("nextWeek", weekStart.plusDays(7));
+		model.addAttribute("weeks", weekBands(currentUser.storeId(), ym, weekStart));
+		model.addAttribute("avail", availabilityOverview(currentUser.storeId(), ym));
 		return "team/schedule";
 	}
 
@@ -94,7 +104,9 @@ public class BuildScheduleController {
 	public String generate(@PathVariable String month, RedirectAttributes ra) {
 		try {
 			scheduling.generateDraft(currentUser.storeId(), currentUser.id(), YearMonth.parse(month));
-			ra.addFlashAttribute("flash", "Draft generated — edit it freely, finalise times, then publish.");
+			ra.addFlashAttribute("flash", "Draft generated — it avoids approved unavailability, holidays and "
+					+ "sick days, and balances everyone toward their contract hours. Edit any cell, finalise "
+					+ "times, then send it to the weekly grid. The panels below show coverage gaps and contract balance.");
 		} catch (DomainException e) {
 			ra.addFlashAttribute("error", e.getMessage());
 		}
@@ -110,6 +122,24 @@ public class BuildScheduleController {
 			ra.addFlashAttribute("error", e.getMessage());
 		}
 		return "redirect:/team/schedule/" + month;
+	}
+
+	/**
+	 * "Send to Weekly Grid" — commits the draft to the weekly grid as manager-internal (audited). It
+	 * does NOT release to employees and notifies no one; releasing happens from the grid. Lands the
+	 * manager on the grid at the month's first week.
+	 */
+	@PostMapping("/team/schedule/{month}/send-to-grid")
+	public String sendToGrid(@PathVariable String month, RedirectAttributes ra) {
+		YearMonth ym = YearMonth.parse(month);
+		try {
+			scheduling.sendToGrid(currentUser.storeId(), currentUser.id(), ym);
+			ra.addFlashAttribute("flash", "Sent to the weekly grid — still manager-only. Release it to employees from there.");
+		} catch (DomainException e) {
+			ra.addFlashAttribute("error", e.getMessage());
+			return "redirect:/team/schedule/" + month;
+		}
+		return "redirect:/team/week?date=" + ym.atDay(1);
 	}
 
 	/**
@@ -201,6 +231,61 @@ public class BuildScheduleController {
 	private String repaintCell(UUID employeeId, LocalDate day, Model model) {
 		model.addAttribute("cell", buildCell(currentUser.storeId(), YearMonth.from(day), employeeId, day));
 		return "team/_gridcell :: cell";
+	}
+
+	/**
+	 * Pre-generate availability summary (spec Part 1, Step 1): submission progress + each employee's
+	 * contract hours and submitted unavailable days + an at-a-glance per-day view of how many staff
+	 * are free across the month (coverage pressure). Generation is allowed any time — this just makes
+	 * the gaps visible first (non-submitters are treated as fully available, the neutral-state rule).
+	 */
+	private AvailabilityOverview availabilityOverview(UUID storeId, YearMonth month) {
+		List<EmployeeSummary> roster = employees.activeEmployees(storeId);
+		List<UUID> ids = roster.stream().map(EmployeeSummary::id).toList();
+		Map<UUID, EmployeeUnavailability> submitted = availability.forMonth(ids, month);
+		Map<UUID, Integer> hours = contracts.monthlyContractHours(ids);
+		List<AvailabilityOverview.Line> lines = new ArrayList<>();
+		Map<LocalDate, Integer> unavailablePerDay = new HashMap<>();
+		int submittedCount = 0;
+		for (EmployeeSummary e : roster) {
+			EmployeeUnavailability u = submitted.get(e.id());
+			boolean didSubmit = u != null && u.submitted();
+			if (didSubmit) {
+				submittedCount++;
+				for (LocalDate d : u.unavailableDays()) {
+					unavailablePerDay.merge(d, 1, Integer::sum);
+				}
+			}
+			List<LocalDate> days = (u != null) ? u.unavailableDays() : List.of();
+			lines.add(new AvailabilityOverview.Line(e.id(), e.fullName(), hours.getOrDefault(e.id(), 0), didSubmit, days));
+		}
+		LocalDate monthStart = month.atDay(1);
+		LocalDate monthEnd = month.atEndOfMonth();
+		Set<LocalDate> closed = storeClosures.closedDays(storeId, monthStart, monthEnd);
+		int total = roster.size();
+		List<AvailabilityOverview.Day> dayPressure = new ArrayList<>();
+		for (LocalDate d = monthStart; !d.isAfter(monthEnd); d = d.plusDays(1)) {
+			boolean isClosed = closed.contains(d);
+			int available = isClosed ? 0 : total - unavailablePerDay.getOrDefault(d, 0);
+			dayPressure.add(new AvailabilityOverview.Day(d.getDayOfMonth(), available, total, isClosed));
+		}
+		return new AvailabilityOverview(total, submittedCount, lines, dayPressure);
+	}
+
+	/** Per-week PUBLISHED/DRAFT state across the shown month, for the at-a-glance publish band. */
+	private List<WeekBand> weekBands(UUID storeId, YearMonth month, LocalDate currentWeekStart) {
+		LocalDate monthStart = month.atDay(1);
+		LocalDate monthEnd = month.atEndOfMonth();
+		List<WeekBand> bands = new ArrayList<>();
+		int index = 1;
+		for (LocalDate ws = monthStart.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)); !ws.isAfter(monthEnd); ws = ws.plusDays(7)) {
+			LocalDate we = ws.plusDays(6);
+			LocalDate from = ws.isBefore(monthStart) ? monthStart : ws;
+			LocalDate to = we.isAfter(monthEnd) ? monthEnd : we;
+			boolean published = !scheduling.publishedShiftIdsInRange(storeId, from, to).isEmpty();
+			bands.add(new WeekBand(ws, we, index++, published, ws.equals(currentWeekStart)));
+		}
+		return bands;
 	}
 
 	private EditGridView editGrid(UUID storeId, YearMonth month, LocalDate weekStart) {

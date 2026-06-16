@@ -56,10 +56,11 @@ class MyScheduleViewsTest {
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 
 		// The full team grid: every employee is a row, the viewer's own row is marked, and the
-		// published shifts render as Green cells (no times finalised yet → "Assigned, time not set").
+		// published shifts render as Green cells. The generator now defaults each shift to 09:00 + the
+		// nominal length, so a published shift shows its time rather than "time not set".
 		assertTrue(html.contains("Alex Rivera (you)"), "the viewer's own row should be marked");
 		assertTrue(html.contains("Marcus Lee") && html.contains("Dana Okoro"), "coworkers should appear as rows");
-		assertTrue(html.contains("Assigned, time not set"), "published shifts should render as Green cells");
+		assertTrue(html.contains("09:00"), "published shifts should render as Green cells with their default times");
 	}
 
 	@Test

@@ -51,6 +51,11 @@ public class Schedule {
 	@Column(name = "published_at")
 	private Instant publishedAt;
 
+	// The "Send to Weekly Grid" commit gate (Build & Publish Flow spec): set when the draft is
+	// handed to the operational grid — still manager-internal, distinct from release to employees.
+	@Column(name = "sent_to_grid_at")
+	private Instant sentToGridAt;
+
 	protected Schedule() {
 	}
 
@@ -69,17 +74,34 @@ public class Schedule {
 		this.generatedAt = at;
 	}
 
-	/** DRAFT → PUBLISHED (UC7). */
+	/**
+	 * The manager-internal "Send to Weekly Grid" hand-off (Build &amp; Publish Flow spec): marks the
+	 * draft as committed to the operational grid. Idempotent (re-sending just keeps the first time),
+	 * and never releases to employees — that is {@link #publish}.
+	 */
+	public void sendToGrid(Instant at) {
+		if (sentToGridAt == null) {
+			sentToGridAt = at;
+		}
+	}
+
+	/** DRAFT → PUBLISHED (UC7). Releasing implies the schedule reached the grid, so mark that too. */
 	public void publish(Instant at) {
 		if (status != ScheduleStatus.DRAFT) {
 			throw new ConflictException("Schedule is already " + status + ".");
 		}
 		status = ScheduleStatus.PUBLISHED;
 		publishedAt = at;
+		sendToGrid(at); // a published schedule is, by definition, past the grid hand-off
 	}
 
 	public boolean isDraft() {
 		return status == ScheduleStatus.DRAFT;
+	}
+
+	/** @return whether the draft has been committed to the weekly grid (manager-internal hand-off). */
+	public boolean isSentToGrid() {
+		return sentToGridAt != null;
 	}
 
 	public UUID getId() {

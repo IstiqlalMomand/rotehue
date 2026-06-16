@@ -77,9 +77,9 @@ ON CONFLICT (id) DO NOTHING;
 -- =====================================================================
 
 -- A schedule for the current month, already published (live to staff).
-INSERT INTO schedule (id, store_id, period_month, status, generated_at, published_at)
+INSERT INTO schedule (id, store_id, period_month, status, generated_at, published_at, sent_to_grid_at)
 VALUES ('dd000000-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111',
-        date_trunc('month', CURRENT_DATE)::date, 'PUBLISHED', now(), now())
+        date_trunc('month', CURRENT_DATE)::date, 'PUBLISHED', now(), now(), now())
 ON CONFLICT DO NOTHING;
 
 -- This week's shifts (Monday-anchored): most PUBLISHED (live), two DRAFT (the weekend) so the

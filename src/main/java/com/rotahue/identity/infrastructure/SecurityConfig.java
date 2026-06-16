@@ -78,12 +78,14 @@ public class SecurityConfig {
 						// to 'self'; Alpine evaluates its directives at runtime, hence script 'unsafe-eval',
 						// and the templates' inline style= attributes need 'unsafe-inline' for styles —
 						// while scripts otherwise stay locked down. Tightening script-src further would
-						// require swapping in Alpine's CSP build.
+						// require swapping in Alpine's CSP build. The UI's web fonts (Inter / Plus Jakarta
+						// Sans) are the one allowed off-origin: the stylesheet from fonts.googleapis.com and
+						// the font files from fonts.gstatic.com — fonts only, no scripts.
 						.contentSecurityPolicy(csp -> csp.policyDirectives(
 								"default-src 'self'; "
 										+ "script-src 'self' 'unsafe-eval'; "
-										+ "style-src 'self' 'unsafe-inline'; "
-										+ "img-src 'self' data:; font-src 'self'; connect-src 'self'; "
+										+ "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+										+ "img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; "
 										+ "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"))
 						.referrerPolicy(ref -> ref.policy(ReferrerPolicy.SAME_ORIGIN)))
 				.sessionManagement(session -> session

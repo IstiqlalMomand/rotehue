@@ -143,8 +143,20 @@ public class SchedulingService {
 		}
 		UUID scheduleId = schedule.getId();
 		BigDecimal nominal = cfg.nominalShiftHours();
+		// Default the suggestion's times to a sensible store-day window (09:00 + the nominal length) so a
+		// freshly generated month reads "09:00–17:00", not "time not set" — the manager tweaks any cell
+		// from the grid. A finalise (UC7) still overrides these per shift.
+		LocalTime defaultStart = LocalTime.of(9, 0);
+		long shiftMinutes = nominal.multiply(BigDecimal.valueOf(60)).setScale(0, RoundingMode.HALF_UP).longValueExact();
+		LocalTime defaultEnd = (shiftMinutes > 0) ? defaultStart.plusMinutes(shiftMinutes) : null;
 		shifts.saveAll(result.assignments().stream()
-				.map(a -> Shift.draftAssignment(UUID.randomUUID(), scheduleId, a.employeeId(), a.day(), nominal))
+				.map(a -> {
+					Shift s = Shift.draftAssignment(UUID.randomUUID(), scheduleId, a.employeeId(), a.day(), nominal);
+					if (defaultEnd != null) {
+						s.finalizeTimes(defaultStart, defaultEnd, nominal);
+					}
+					return s;
+				})
 				.toList());
 		schedule.markGenerated(Instant.now(clock));
 		schedules.save(schedule);
@@ -225,6 +237,21 @@ public class SchedulingService {
 	@Transactional
 	public void publish(UUID storeId, UUID managerId, YearMonth month) {
 		publishRange(storeId, managerId, month.atDay(1), month.atEndOfMonth());
+	}
+
+	/**
+	 * Commits the month's draft to the weekly grid (spec "Send to Weekly Grid"): a manager-internal
+	 * checkpoint — it does NOT release to employees and sends no notifications. Audited so the moment
+	 * the build workspace handed off to the operational grid is on record (acceptance criteria).
+	 */
+	@Transactional
+	public void sendToGrid(UUID storeId, UUID managerId, YearMonth month) {
+		Schedule schedule = schedules.findByStoreIdAndPeriodMonth(storeId, month.atDay(1))
+				.orElseThrow(() -> new BusinessRuleException("Generate or build a draft before sending it to the grid."));
+		schedule.sendToGrid(Instant.now(clock)); // tracked commit gate — distinguishes workspace from on-grid
+		schedules.save(schedule);
+		audit.record(managerId, "SCHEDULE_SENT_TO_GRID", "Schedule", schedule.getId(),
+				Map.of("month", month.toString()));
 	}
 
 	/**
@@ -419,7 +446,8 @@ public class SchedulingService {
 				.map(s -> toShiftRow(s, names))
 				.sorted(Comparator.comparing(ShiftRow::day).thenComparing(ShiftRow::employeeName))
 				.toList();
-		return new BuildScheduleView(month, true, schedule.getStatus(), understaffed, deviations, shiftRows);
+		return new BuildScheduleView(month, true, schedule.getStatus(), schedule.isSentToGrid(),
+				understaffed, deviations, shiftRows);
 	}
 
 	// ---- internals ------------------------------------------------------------------

@@ -19,20 +19,26 @@ import com.rotahue.scheduling.domain.ScheduleStatus;
  * @param month       the schedule's month
  * @param generated   whether a schedule exists yet for the month
  * @param status      DRAFT or PUBLISHED (null when not generated)
+ * @param sentToGrid  whether the draft has been committed to the weekly grid (Build &amp; Publish Flow)
  * @param understaffed days short of their target (UC6 ext 4a)
  * @param deviations  per-employee target-vs-assigned (UC6 ext 4b)
  * @param shifts      the assigned shifts, for the finalise-times editor
  */
-public record BuildScheduleView(YearMonth month, boolean generated, ScheduleStatus status,
+public record BuildScheduleView(YearMonth month, boolean generated, ScheduleStatus status, boolean sentToGrid,
 		List<UnderstaffedRow> understaffed, List<DeviationRow> deviations, List<ShiftRow> shifts) {
 
 	/** @return the view for a month that has no schedule yet */
 	public static BuildScheduleView notGenerated(YearMonth month) {
-		return new BuildScheduleView(month, false, null, List.of(), List.of(), List.of());
+		return new BuildScheduleView(month, false, null, false, List.of(), List.of(), List.of());
 	}
 
 	public boolean published() {
 		return status == ScheduleStatus.PUBLISHED;
+	}
+
+	/** @return on the grid but not yet released to employees — the manager-internal "staged" phase. */
+	public boolean staged() {
+		return sentToGrid && !published();
 	}
 
 	/** A day that fell short of its required headcount. */

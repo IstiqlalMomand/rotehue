@@ -19,8 +19,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.LocalDate;
@@ -151,6 +154,51 @@ class PostPublishEditTest {
 		mvc.perform(post("/team/schedule/2034-10/publish").session(login("alex@maple.example")).with(csrf())
 				.param("scope", "month"))
 				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void sendToGridStagesTheDraftWithoutReleasingOrNotifying() {
+		// The commit gate (Build & Publish Flow): "Send to Weekly Grid" is a manager-internal hand-off,
+		// distinct from "Publish to Employees" — it marks the draft on-grid but releases/notifies nobody.
+		YearMonth month = YearMonth.of(2034, 11);
+		LocalDate day = month.atDay(6);
+		scheduling.assignShift(STORE, MANAGER, ALEX, day); // a hand-built draft in the build workspace
+		assertFalse(scheduling.buildView(STORE, month).sentToGrid(), "a fresh draft is not yet on the grid");
+		long before = notifications(ALEX, "SCHEDULE_PUBLISHED");
+
+		scheduling.sendToGrid(STORE, MANAGER, month);
+
+		var view = scheduling.buildView(STORE, month);
+		assertTrue(view.sentToGrid(), "Send to Weekly Grid marks the draft as committed to the grid");
+		assertTrue(view.staged(), "on the grid but not released = the manager-internal staged phase");
+		assertFalse(view.published(), "send-to-grid is not a release to employees");
+		assertFalse(visibleToStaff(ALEX, day), "the schedule stays hidden from staff after send-to-grid");
+		assertEquals(before, notifications(ALEX, "SCHEDULE_PUBLISHED"), "send-to-grid must notify no one");
+		assertTrue(jdbc.sql("SELECT count(*) FROM audit_log WHERE action = 'SCHEDULE_SENT_TO_GRID'")
+				.query(Long.class).single() > 0, "the grid hand-off is audited");
+	}
+
+	@Test
+	void publishingImpliesOnGridEvenWithoutAnExplicitSend() {
+		// Releasing from the grid (e.g. a hand-built week never "sent") still means it reached the grid.
+		YearMonth month = YearMonth.of(2034, 12);
+		scheduling.assignShift(STORE, MANAGER, ALEX, month.atDay(7));
+		scheduling.publishRange(STORE, MANAGER, month.atDay(1), month.atEndOfMonth());
+
+		assertTrue(scheduling.buildView(STORE, month).sentToGrid(), "a published schedule is past the grid hand-off");
+	}
+
+	@Test
+	void buildPageRendersTheStagedStateAfterSendToGrid() throws Exception {
+		// Guards the staged-branch Thymeleaf (the badge + "Open weekly grid" link) against render errors.
+		YearMonth month = YearMonth.of(2035, 1);
+		scheduling.assignShift(STORE, MANAGER, ALEX, month.atDay(8));
+		scheduling.sendToGrid(STORE, MANAGER, month);
+
+		mvc.perform(get("/team/schedule/2035-01").session(login("jordan@maple.example")))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("On the grid")))      // staged badge
+				.andExpect(content().string(containsString("Open weekly grid"))); // primary action switches
 	}
 
 	// ---- helpers --------------------------------------------------------------------

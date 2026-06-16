@@ -35,6 +35,7 @@ com/rotahue/scheduling/SickDayRevert$Outcome.class
 com/rotahue/shared/events/DomainEventPublisher.class
 com/rotahue/scheduling/application/BuildScheduleView$ShiftRow.class
 com/rotahue/identity/Credentials.class
+com/rotahue/scheduling/web/WeekBand.class
 com/rotahue/scheduling/domain/SchedulingInput$EmployeeInput.class
 com/rotahue/scheduling/web/EditCells.class
 com/rotahue/sickcoverage/application/SickCoverageService$1.class
@@ -57,11 +58,13 @@ com/rotahue/scheduling/web/BuildScheduleController.class
 com/rotahue/identity/domain/UserRepository.class
 com/rotahue/identity/infrastructure/LoggingAccountMailer.class
 com/rotahue/org/Personnel.class
+com/rotahue/scheduling/web/AvailabilityOverview.class
 com/rotahue/scheduling/infrastructure/GreedySchedulingEngine.class
 com/rotahue/shared/readmodel/EligibilityQuery.class
 com/rotahue/shared/readmodel/CellView.class
 com/rotahue/identity/UserAdmin.class
 com/rotahue/scheduling/web/EditGridView$Day.class
+com/rotahue/scheduling/web/AvailabilityOverview$Day.class
 com/rotahue/shared/time/TimeConfig.class
 com/rotahue/identity/AccountStatus.class
 com/rotahue/shared/error/DomainException.class
@@ -85,6 +88,7 @@ com/rotahue/audit/package-info.class
 com/rotahue/sickcoverage/web/SickApprovalRowView.class
 com/rotahue/scheduling/domain/SchedulingInput.class
 com/rotahue/shared/error/BusinessRuleException.class
+com/rotahue/availability/MonthlyUnavailability.class
 com/rotahue/shared/error/NotFoundException.class
 com/rotahue/scheduling/domain/SchedulingResult.class
 com/rotahue/identity/PasswordReset.class
@@ -106,11 +110,13 @@ com/rotahue/identity/web/SetPasswordController$1.class
 com/rotahue/identity/web/LoginController.class
 com/rotahue/identity/web/CurrentUserModelAdvice.class
 com/rotahue/scheduling/domain/ShiftRepository.class
+com/rotahue/scheduling/web/AvailabilityOverview$Line.class
 com/rotahue/identity/infrastructure/AccountLinks.class
 com/rotahue/notifications/package-info.class
 com/rotahue/identity/AuthTokens$TokenInfo.class
 com/rotahue/scheduling/application/BuildScheduleView.class
 com/rotahue/identity/infrastructure/LoginRateLimitFilter.class
+com/rotahue/availability/EmployeeUnavailability.class
 com/rotahue/shared/error/GlobalExceptionHandler.class
 com/rotahue/identity/infrastructure/SecurityConfig.class
 com/rotahue/org/StoreClosures.class

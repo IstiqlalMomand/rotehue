@@ -137,6 +137,42 @@ public class ScheduleReadModel {
 				.list();
 	}
 
+	/**
+	 * Store-wide effective statuses for the employee-facing weekly team grid (Feature 4): the same
+	 * colours the manager sees — 🟪 sick / 🟦 holiday / 🟥 unavailable blocks plus 🟩 assignments —
+	 * EXCEPT Green here comes only from PUBLISHED/FILLED shifts, never a manager's unpublished DRAFT
+	 * (employees must never see a draft rota). One row per (employee, day) that carries a status; the
+	 * rest are Yellow, filled in by the caller. Store-scoped, so an employee only sees their own store.
+	 *
+	 * @param storeId the store whose employees to include
+	 * @param from    first day of the range (inclusive)
+	 * @param to      last day of the range (inclusive)
+	 * @return one {@link DayStatusView} per (employee, day) that carries a status
+	 */
+	public List<DayStatusView> publishedStatusesForStore(UUID storeId, LocalDate from, LocalDate to) {
+		return jdbc.sql("""
+				SELECT DISTINCT ON (employee_id, day) employee_id, day, status, shift_id, start_time, end_time FROM (
+				    SELECT e.employee_id, e.day, e.status, e.shift_id, e.precedence, e.start_time, e.end_time
+				    FROM employee_day_status e
+				    JOIN app_user u ON u.id = e.employee_id
+				    WHERE u.store_id = :storeId AND e.day BETWEEN :from AND :to
+				      AND e.status <> 'GREEN'
+				    UNION ALL
+				    SELECT sh.employee_id, sh.day, 'GREEN'::varchar(8), sh.id, 4, sh.start_time, sh.end_time
+				    FROM shift sh
+				    JOIN schedule sc ON sc.id = sh.schedule_id
+				    WHERE sc.store_id = :storeId AND sh.status IN ('PUBLISHED', 'FILLED')
+				      AND sh.employee_id IS NOT NULL AND sh.day BETWEEN :from AND :to
+				) rows
+				ORDER BY employee_id, day, precedence
+				""")
+				.param("storeId", storeId)
+				.param("from", from)
+				.param("to", to)
+				.query(ScheduleReadModel::map)
+				.list();
+	}
+
 	private static DayStatusView map(ResultSet rs, int rowNum) throws SQLException {
 		return new DayStatusView(
 				rs.getObject("employee_id", UUID.class),

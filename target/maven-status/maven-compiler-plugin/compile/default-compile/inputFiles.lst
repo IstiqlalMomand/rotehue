@@ -4,6 +4,8 @@
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/audit/application/AuditTrail.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/audit/package-info.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/audit/web/AuditController.java
+/Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/availability/EmployeeUnavailability.java
+/Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/availability/MonthlyUnavailability.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/availability/application/AvailabilityService.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/availability/application/AvailabilitySubmissionView.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/availability/domain/AvailabilitySubmission.java
@@ -109,6 +111,7 @@
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/scheduling/domain/ShiftStatus.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/scheduling/infrastructure/GreedySchedulingEngine.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/scheduling/package-info.java
+/Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/scheduling/web/AvailabilityOverview.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/scheduling/web/BuildScheduleController.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/scheduling/web/CalendarView.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/scheduling/web/Cells.java
@@ -116,6 +119,7 @@
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/scheduling/web/EditCells.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/scheduling/web/EditGridView.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/scheduling/web/MyScheduleController.java
+/Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/scheduling/web/WeekBand.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/scheduling/web/WeekGridController.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/scheduling/web/WeekGridView.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/shared/error/BusinessRuleException.java

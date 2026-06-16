@@ -23,4 +23,7 @@ public interface AvailabilitySubmissionRepository extends JpaRepository<Availabi
 	/** Pending submissions for a set of employees — the manager's approval queue, oldest first. */
 	List<AvailabilitySubmission> findByEmployeeIdInAndStatusOrderBySubmittedAtAsc(
 			Collection<UUID> employeeIds, SubmissionStatus status);
+
+	/** Every submission for a set of employees in one month — backs the build-page availability summary. */
+	List<AvailabilitySubmission> findByEmployeeIdInAndPeriodMonth(Collection<UUID> employeeIds, LocalDate periodMonth);
 }
