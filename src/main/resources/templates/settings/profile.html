@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<!--
+  RotaHue — per-person profile (/settings/people/{id}, UI/UX redesign Step 3). MANAGER-ONLY
+  (same gate as the Employees list). Opened by clicking someone on the Employees list.
+
+  Two columns: a left sidebar with the photo (upload/remove), identity-at-a-glance and account
+  actions; a right column with the editable sections — identity (email, role), work (schedulable +
+  contract hours) and the optional HR details (date of birth, contract type/dates, V16). Every
+  management form posts to its EXISTING endpoint — behaviour is unchanged; the photo and /profile
+  endpoints are the only additions. After any action you return here.
+-->
+<html th:replace="~{layout/shell :: shell('Profile', 'people', ~{::content})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="content">
+
+  <div class="head">
+    <div>
+      <a class="back-link" th:href="@{/settings/people}">‹ Employees</a>
+      <h1 th:text="${person.fullName()}">Alex Rivera</h1>
+      <div class="sub" th:text="${store.name()}">Maple St. Store</div>
+    </div>
+  </div>
+
+  <div class="note" th:if="${saved}"><span class="ic">✓</span><div th:text="${saved}">ok</div></div>
+  <div class="note warn" th:if="${error}"><span class="ic">⚠</span><div th:text="${error}">error</div></div>
+
+  <div class="profile-cols">
+
+    <!-- Left: photo, identity at a glance, account actions. -->
+    <aside class="card card-pad profile-side">
+      <span th:replace="~{shared/_avatar :: avatar(${person.fullName()}, ${person.photoRef()})}"></span>
+      <div class="profile-name">
+        <span th:text="${person.fullName()}">Alex Rivera</span>
+        <span th:if="${person.id() == meId}" class="pill pill-neutral">you</span>
+      </div>
+      <div class="emp-meta" th:text="${person.role()} + (${person.schedulable()} ? ' · ' + ${person.contractHours()} + 'h / month' : ' · not scheduled')">EMPLOYEE · 120h / month</div>
+      <div class="emp-status" style="justify-content:center;margin-top:4px">
+        <span class="st-dot" th:classappend="${!person.active()} ? 'st-inactive' : (${person.pending()} ? 'st-pending' : 'st-active')"></span>
+        <span th:if="${!person.active()}" class="pill pill-neutral">Inactive</span>
+        <span th:if="${person.active() and person.pending()}" class="pill pill-pending">Pending invite</span>
+        <span th:if="${person.active() and !person.pending()}" class="pill pill-pub">Active</span>
+      </div>
+
+      <!-- Photo upload — re-encoded + downscaled server-side; JPEG/PNG/WebP. -->
+      <form class="photo-form" th:action="@{/settings/people/{id}/photo(id=${person.id()})}" method="post" enctype="multipart/form-data">
+        <input type="file" name="photo" accept="image/png,image/jpeg,image/webp" required class="photo-input">
+        <button class="btn btn-primary btn-sm" type="submit" style="width:100%;margin-top:6px">Upload photo</button>
+      </form>
+      <form th:if="${person.photoRef() != null}" th:action="@{/settings/people/{id}/photo/remove(id=${person.id()})}" method="post">
+        <button class="link-danger" type="submit">Remove photo</button>
+      </form>
+
+      <hr class="profile-rule">
+
+      <div class="profile-account">
+        <form th:if="${person.active() and person.pending()}" th:action="@{/settings/people/{id}/resend(id=${person.id()})}" method="post">
+          <button class="btn btn-ghost btn-sm" type="submit" style="width:100%">Resend invite</button>
+        </form>
+        <form th:action="@{/settings/people/{id}/active(id=${person.id()})}" method="post">
+          <input type="hidden" name="active" th:value="${!person.active()}">
+          <button class="btn btn-sm" th:classappend="${person.active()} ? 'btn-danger' : 'btn-primary'" style="width:100%"
+                  type="submit" th:text="${person.active()} ? 'Deactivate account' : 'Reactivate account'">Deactivate account</button>
+        </form>
+        <div class="hint">Deactivating preserves their history; they just can't sign in or be scheduled.</div>
+      </div>
+    </aside>
+
+    <!-- Right: editable detail sections. -->
+    <div class="profile-main">
+
+      <section class="card card-pad">
+        <h2 class="card-title">Identity</h2>
+        <form th:action="@{/settings/people/{id}/email(id=${person.id()})}" method="post" class="field">
+          <label>Login email</label>
+          <div class="emp-field-row">
+            <input class="input mono" type="email" name="email" th:value="${person.email()}" required style="flex:1;min-width:200px">
+            <button class="btn btn-ghost btn-sm" type="submit">Save</button>
+          </div>
+          <div class="hint">Changing this signs them out; they sign in with the new address.</div>
+        </form>
+        <form th:action="@{/settings/people/{id}/role(id=${person.id()})}" method="post" class="field">
+          <label>Role</label>
+          <div class="emp-field-row">
+            <select class="input" name="role" style="width:auto">
+              <option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${r == person.role()}">EMPLOYEE</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" type="submit">Set role</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card card-pad">
+        <h2 class="card-title">Work &amp; contract hours</h2>
+        <form th:action="@{/settings/people/{id}/schedulable(id=${person.id()})}" method="post" class="field">
+          <label style="display:inline-flex;gap:8px;align-items:center">
+            <input type="checkbox" name="schedulable" value="true" th:checked="${person.schedulable()}"> Works shifts (schedulable)</label>
+          <div class="emp-field-row" style="margin-top:8px">
+            <input class="input" type="number" name="contractHours" min="1" max="300" placeholder="hrs / month"
+                   th:value="${person.contractHours()}" style="width:120px">
+            <span class="hint">monthly target</span>
+            <button class="btn btn-ghost btn-sm" type="submit">Save</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card card-pad">
+        <h2 class="card-title">Profile details <span class="hint">— optional</span></h2>
+        <form th:action="@{/settings/people/{id}/profile(id=${person.id()})}" method="post">
+          <div class="grid-2">
+            <div class="field">
+              <label>Date of birth</label>
+              <input class="input" type="date" name="dateOfBirth" th:value="${person.dateOfBirth()}">
+            </div>
+            <div class="field">
+              <label>Contract type</label>
+              <select class="input" name="contractType">
+                <option value="" th:selected="${person.contractType() == null}">—</option>
+                <option th:each="t : ${ {'PERMANENT','FIXED_TERM','WERKSTUDENT','MINIJOB'} }"
+                        th:value="${t}" th:text="${t}" th:selected="${t == person.contractType()}">PERMANENT</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Contract start</label>
+              <input class="input" type="date" name="contractStart" th:value="${person.contractStart()}">
+            </div>
+            <div class="field">
+              <label>Contract end <span class="hint">— if fixed-term</span></label>
+              <input class="input" type="date" name="contractEnd" th:value="${person.contractEnd()}">
+            </div>
+          </div>
+          <div style="text-align:right;margin-top:6px"><button class="btn btn-primary btn-sm" type="submit">Save details</button></div>
+        </form>
+      </section>
+
+    </div>
+  </div>
+</div>
+</body>
+</html>

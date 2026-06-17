@@ -1,5 +1,6 @@
 com/rotahue/sickcoverage/domain/SickLeaveStatus.class
 com/rotahue/sickcoverage/domain/SickLeaveRow.class
+com/rotahue/identity/web/AvatarController.class
 com/rotahue/scheduling/application/SchedulingService$1.class
 com/rotahue/scheduling/web/EditCells$1.class
 com/rotahue/sickcoverage/web/SickApprovalsController.class
@@ -7,6 +8,7 @@ com/rotahue/identity/StaffView.class
 com/rotahue/scheduling/domain/SchedulingResult$Deviation.class
 com/rotahue/scheduling/web/EditGridView$EditCell.class
 com/rotahue/identity/ApprovalAuthority.class
+com/rotahue/identity/UserProfileView.class
 com/rotahue/org/web/MyAccountController$1.class
 com/rotahue/shared/package-info.class
 com/rotahue/identity/ChangePassword$ChangeOutcome.class
@@ -19,6 +21,7 @@ com/rotahue/shared/ratelimit/RateLimiter.class
 com/rotahue/identity/ChangePassword$Status.class
 com/rotahue/identity/infrastructure/AppUserDetailsService.class
 com/rotahue/identity/web/ForgotPasswordController.class
+com/rotahue/identity/ProfilePhotos.class
 com/rotahue/identity/domain/AuthTokenRepository.class
 com/rotahue/scheduling/application/SchedulingService.class
 com/rotahue/scheduling/web/EditGridView.class
@@ -44,6 +47,7 @@ com/rotahue/identity/CurrentUser.class
 com/rotahue/sickcoverage/package-info.class
 com/rotahue/org/domain/StoreClosure.class
 com/rotahue/availability/package-info.class
+com/rotahue/org/PersonProfile.class
 com/rotahue/org/web/MyAccountController.class
 com/rotahue/scheduling/domain/Schedule.class
 com/rotahue/identity/domain/TokenPurpose.class
@@ -94,6 +98,7 @@ com/rotahue/scheduling/domain/SchedulingResult.class
 com/rotahue/identity/PasswordReset.class
 com/rotahue/scheduling/web/MyScheduleController.class
 com/rotahue/scheduling/web/WeekGridController.class
+com/rotahue/identity/infrastructure/PhotoStore.class
 com/rotahue/scheduling/domain/ScheduleRepository.class
 com/rotahue/identity/Credentials$Status.class
 com/rotahue/scheduling/SickDayRevert.class

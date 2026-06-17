@@ -24,6 +24,23 @@
   <div class="note" th:if="${saved}"><span class="ic">✓</span><div th:text="${saved}">ok</div></div>
   <div class="note warn" th:if="${error}"><span class="ic">⚠</span><div th:text="${error}">error</div></div>
 
+  <!-- Profile photo (self-service, Step 3c). The one part of the profile you control yourself. -->
+  <div class="card card-pad" style="margin-bottom:16px">
+    <div class="card-title">Profile photo</div>
+    <div class="card-sub" style="margin-bottom:12px">A friendly face helps colleagues recognise you on the rota. JPEG, PNG or WebP — it's cropped to a square automatically.</div>
+    <div class="account-photo">
+      <span th:replace="~{shared/_avatar :: avatar(${fullName}, ${photoRef})}"></span>
+      <form class="photo-form" th:action="@{/me/account/photo}" method="post" enctype="multipart/form-data"
+            style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0">
+        <input type="file" name="photo" accept="image/png,image/jpeg,image/webp" required class="photo-input">
+        <button class="btn btn-primary btn-sm" type="submit">Upload</button>
+      </form>
+      <form th:if="${photoRef != null}" th:action="@{/me/account/photo/remove}" method="post">
+        <button class="link-danger" type="submit">Remove photo</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Profile (read-only). -->
   <div class="card card-pad">
     <div class="card-title">Profile</div>

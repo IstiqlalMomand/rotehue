@@ -1,1 +1,43 @@
+# ─── Build output ───────────────────────────────────────────────
+# Maven compiles here; it's regenerated on every build, never commit it.
+target/
+# IntelliJ's own build output (if you build with the IDE instead of Maven)
+out/
+build/
+
+# ─── IDEs / editors ─────────────────────────────────────────────
+# IntelliJ IDEA — per-developer project config, not shared
+.idea/
+*.iml
+*.iws
+*.ipr
+# Eclipse / Spring Tool Suite
+.classpath
+.project
+.settings/
+bin/
+# VS Code
+.vscode/
+
+# ─── Logs & temp files ──────────────────────────────────────────
+*.log
+logs/
+*.tmp
+
+# ─── Runtime-generated data ─────────────────────────────────────
+# Uploaded profile photos (rotahue.media.avatars-dir, default ./uploads); runtime data, not source.
+uploads/
+
+# ─── OS noise ───────────────────────────────────────────────────
 .DS_Store
+Thumbs.db
+
+# ─── Local environment / secrets (keep machine-specific config out of git) ───
+# The app reads config from env vars (ROTAHUE_DB_URL, etc.); never commit local overrides.
+*.env
+.env.local
+application-local.properties
+application-*-local.properties
+
+# NOTE: the Maven wrapper (mvnw, mvnw.cmd, .mvn/) is intentionally NOT ignored —
+# it must stay tracked so everyone can build with ./mvnw without a local Maven install.

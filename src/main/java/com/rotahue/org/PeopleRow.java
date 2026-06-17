@@ -20,9 +20,10 @@ import com.rotahue.identity.Role;
  * @param active        whether the account is active
  * @param contractHours their monthly contract-hour target, or {@code null} if none
  * @param status        credential lifecycle: INVITED (awaiting first password) or ACTIVE
+ * @param photoRef      stored profile-photo reference, or {@code null} (falls back to initials)
  */
 public record PeopleRow(UUID id, String fullName, String email, Role role, boolean schedulable, boolean active,
-		Integer contractHours, AccountStatus status) {
+		Integer contractHours, AccountStatus status, String photoRef) {
 
 	/** @return whether this account is a pending invitation (awaiting first password) */
 	public boolean pending() {

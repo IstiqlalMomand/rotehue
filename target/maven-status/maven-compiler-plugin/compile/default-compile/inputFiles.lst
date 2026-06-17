@@ -39,11 +39,13 @@
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/Employees.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/PasswordPolicy.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/PasswordReset.java
+/Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/ProfilePhotos.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/Role.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/SessionManager.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/StaffView.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/UserAdmin.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/UserDirectory.java
+/Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/UserProfileView.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/domain/AuthToken.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/domain/AuthTokenRepository.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/domain/TokenPurpose.java
@@ -55,8 +57,10 @@
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/infrastructure/AppUserPrincipal.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/infrastructure/LoggingAccountMailer.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/infrastructure/LoginRateLimitFilter.java
+/Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/infrastructure/PhotoStore.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/infrastructure/SecurityConfig.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/package-info.java
+/Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/web/AvatarController.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/web/CurrentUserModelAdvice.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/web/ForgotPasswordController.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/identity/web/HomeController.java
@@ -72,6 +76,7 @@
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/org/DateOverrideView.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/org/EmployeeContracts.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/org/PeopleRow.java
+/Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/org/PersonProfile.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/org/Personnel.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/org/SchedulerConfigView.java
 /Users/istiqlal/Desktop/rotehue/src/main/java/com/rotahue/org/SchedulerSettings.java

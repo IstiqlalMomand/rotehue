@@ -190,6 +190,7 @@
     <div class="toolbar">
       <a class="btn btn-ghost btn-sm" th:href="@{/team/schedule/{m}(m=${build.month()},week=${prevWeek.toString()})}">‹ Prev week</a>
       <a class="btn btn-ghost btn-sm" th:href="@{/team/schedule/{m}(m=${build.month()},week=${nextWeek.toString()})}">Next week ›</a>
+      <div th:replace="~{shared/_legend :: popover}"></div>
     </div>
   </div>
 

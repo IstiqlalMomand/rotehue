@@ -5,8 +5,12 @@
   Role-gated nav: managers and employees see different routes (the §4.1 "same login,
   different home" structure), with the active item highlighted via the `active` key the
   shell passes in. The shell attributes (isManager, currentUserName, currentUserRole,
-  currentMonth) come from CurrentUserModelAdvice. The persistent status legend and the
-  user chip + sign-out live here so they are present on every page.
+  currentMonth) come from CurrentUserModelAdvice.
+
+  Collapsible (Step 1): the chevron toggles a slim icon rail ↔ full labels; rotahue.js
+  persists the choice and adds/removes `nav-collapsed` on `.app`. Each item keeps a
+  title="" so the rail shows a tooltip, and a .nav-label that hides when collapsed. The
+  status legend now lives in a header popover on the pages that show colours, not here.
 -->
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
@@ -18,35 +22,33 @@
       <span style="background:#CA8A04"></span>
     </span>
     <span class="wm">Rota<i>Hue</i></span>
+    <button type="button" class="nav-toggle" data-nav-toggle aria-label="Collapse or expand the sidebar" title="Collapse sidebar">‹</button>
   </div>
 
   <!-- Operational surfaces (§4.1): a manager OR an assistant manager (deputy). -->
   <th:block th:if="${isOperational}">
     <div class="nav-cap">Schedule</div>
-    <a class="nav-item" th:classappend="${active == 'week'} ? 'active' : ''" th:href="@{/team/week}"><span class="ni">▦</span> Weekly grid</a>
-    <a class="nav-item" th:classappend="${active == 'build'} ? 'active' : ''" th:href="@{/team/schedule/{m}(m=${currentMonth})}"><span class="ni">▤</span> Build &amp; publish</a>
+    <a class="nav-item" th:classappend="${active == 'week'} ? 'active' : ''" th:href="@{/team/week}" title="Weekly grid"><span class="ni">▦</span> <span class="nav-label">Weekly grid</span></a>
+    <a class="nav-item" th:classappend="${active == 'build'} ? 'active' : ''" th:href="@{/team/schedule/{m}(m=${currentMonth})}" title="Build & publish"><span class="ni">▤</span> <span class="nav-label">Build &amp; publish</span></a>
     <div class="nav-sep"></div>
     <div class="nav-cap">Manage</div>
-    <a class="nav-item" th:classappend="${active == 'approvals'} ? 'active' : ''" th:href="@{/approvals}"><span class="ni">✓</span> Approvals</a>
-    <a class="nav-item" th:classappend="${active == 'staffing'} ? 'active' : ''" th:href="@{/settings/staffing}"><span class="ni">⚙</span> Staffing targets</a>
-    <a class="nav-item" th:classappend="${active == 'audit'} ? 'active' : ''" th:href="@{/audit}"><span class="ni">≣</span> Activity</a>
+    <a class="nav-item" th:classappend="${active == 'approvals'} ? 'active' : ''" th:href="@{/approvals}" title="Approvals"><span class="ni">✓</span> <span class="nav-label">Approvals</span></a>
+    <a class="nav-item" th:classappend="${active == 'staffing'} ? 'active' : ''" th:href="@{/settings/staffing}" title="Staffing targets"><span class="ni">⚙</span> <span class="nav-label">Staffing targets</span></a>
+    <a class="nav-item" th:classappend="${active == 'audit'} ? 'active' : ''" th:href="@{/audit}" title="Activity"><span class="ni">≣</span> <span class="nav-label">Activity</span></a>
     <!-- Personnel administration — managers only (assistants don't see it; §B). -->
-    <a class="nav-item" th:if="${isManager}" th:classappend="${active == 'people'} ? 'active' : ''" th:href="@{/settings/people}"><span class="ni">👥</span> People</a>
+    <a class="nav-item" th:if="${isManager}" th:classappend="${active == 'people'} ? 'active' : ''" th:href="@{/settings/people}" title="Employees"><span class="ni">👥</span> <span class="nav-label">Employees</span></a>
   </th:block>
 
   <!-- Self-service surfaces (§4.1): shown to EVERY staff member — managers and assistants see these
        alongside the operational nav, so anyone can manage their own availability/holidays/schedule. -->
   <th:block>
     <div class="nav-cap">My month</div>
-    <a class="nav-item" th:classappend="${active == 'schedule'} ? 'active' : ''" th:href="@{/me/schedule}"><span class="ni">▦</span> My schedule</a>
-    <a class="nav-item" th:classappend="${active == 'availability'} ? 'active' : ''" th:href="@{/me/availability}"><span class="ni">✎</span> Availability</a>
-    <a class="nav-item" th:classappend="${active == 'holidays'} ? 'active' : ''" th:href="@{/me/holidays}"><span class="ni">✈</span> Holidays</a>
-    <a class="nav-item" th:classappend="${active == 'open-shifts'} ? 'active' : ''" th:href="@{/me/open-shifts}"><span class="ni">◷</span> Open shifts</a>
-    <a class="nav-item" th:classappend="${active == 'account'} ? 'active' : ''" th:href="@{/me/account}"><span class="ni">👤</span> My account</a>
+    <a class="nav-item" th:classappend="${active == 'schedule'} ? 'active' : ''" th:href="@{/me/schedule}" title="My schedule"><span class="ni">▦</span> <span class="nav-label">My schedule</span></a>
+    <a class="nav-item" th:classappend="${active == 'availability'} ? 'active' : ''" th:href="@{/me/availability}" title="Availability"><span class="ni">✎</span> <span class="nav-label">Availability</span></a>
+    <a class="nav-item" th:classappend="${active == 'holidays'} ? 'active' : ''" th:href="@{/me/holidays}" title="Holidays"><span class="ni">✈</span> <span class="nav-label">Holidays</span></a>
+    <a class="nav-item" th:classappend="${active == 'open-shifts'} ? 'active' : ''" th:href="@{/me/open-shifts}" title="Open shifts"><span class="ni">◷</span> <span class="nav-label">Open shifts</span></a>
+    <a class="nav-item" th:classappend="${active == 'account'} ? 'active' : ''" th:href="@{/me/account}" title="My account"><span class="ni">👤</span> <span class="nav-label">My account</span></a>
   </th:block>
-
-  <!-- Always-visible colour legend (Usability + Accessibility NFR). -->
-  <div th:replace="~{shared/_legend :: key}"></div>
 
   <div class="who">
     <span class="av" th:text="${currentUserName != null ? #strings.toUpperCase(#strings.substring(currentUserName,0,1)) : '?'}">A</span>
@@ -56,7 +58,7 @@
     </span>
   </div>
   <form class="logout" th:action="@{/logout}" method="post">
-    <button type="submit">Sign out</button>
+    <button type="submit" title="Sign out"><span class="ni">⏻</span><span class="lbl">Sign out</span></button>
   </form>
 </aside>
 </body>

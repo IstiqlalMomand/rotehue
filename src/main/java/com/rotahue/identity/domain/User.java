@@ -7,6 +7,7 @@
  */
 package com.rotahue.identity.domain;
 
+import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -70,6 +71,28 @@ public class User {
 	 */
 	@Column(nullable = false)
 	private boolean schedulable;
+
+	// --- Optional HR profile fields (UI/UX redesign Step 3) ------------------------------------
+	// All nullable and never required: surfaced on the per-person profile page. Adding them leaves
+	// the constructors and onboarding flow untouched (new accounts simply have them null), so no
+	// existing behaviour changes. The photo is self-service (My Account); the rest are
+	// manager-maintained. Column names/types mirror V16 exactly so Hibernate validate passes.
+
+	/** Stored filename/key of an uploaded profile photo, or {@code null} to fall back to initials. */
+	@Column(name = "photo_ref")
+	private String photoRef;
+
+	@Column(name = "date_of_birth")
+	private LocalDate dateOfBirth;
+
+	@Column(name = "contract_type", length = 32)
+	private String contractType;
+
+	@Column(name = "contract_start")
+	private LocalDate contractStart;
+
+	@Column(name = "contract_end")
+	private LocalDate contractEnd;
 
 	/** Required by JPA. */
 	protected User() {
@@ -181,6 +204,43 @@ public class User {
 	/** Toggled by a manager from the People screen (Role Step 4). */
 	public void setSchedulable(boolean schedulable) {
 		this.schedulable = schedulable;
+	}
+
+	/** @return the stored profile-photo reference, or {@code null} when none was uploaded (Step 3). */
+	public String getPhotoRef() {
+		return photoRef;
+	}
+
+	/** Set or clear the profile photo — self-service from My Account (Step 3). */
+	public void setPhotoRef(String photoRef) {
+		this.photoRef = photoRef;
+	}
+
+	public LocalDate getDateOfBirth() {
+		return dateOfBirth;
+	}
+
+	public String getContractType() {
+		return contractType;
+	}
+
+	public LocalDate getContractStart() {
+		return contractStart;
+	}
+
+	public LocalDate getContractEnd() {
+		return contractEnd;
+	}
+
+	/**
+	 * Update the optional HR profile fields — manager-maintained from the profile page (Step 3).
+	 * Any argument may be {@code null} to clear that field; none of them is required.
+	 */
+	public void updateProfile(LocalDate dateOfBirth, String contractType, LocalDate contractStart, LocalDate contractEnd) {
+		this.dateOfBirth = dateOfBirth;
+		this.contractType = contractType;
+		this.contractStart = contractStart;
+		this.contractEnd = contractEnd;
 	}
 
 	/** Changed by a manager from the People screen — e.g. promote EMPLOYEE → ASSISTANT_MANAGER. */

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<!--
+  RotaHue — reusable avatar (Step 3c). If the person has a stored photo (photoRef), show it; else
+  show their initial on a colour deterministically derived from the name, so the same person always
+  gets the same swatch. Decorative — callers carry the name in visible text, so this is aria-hidden.
+  Call as: ~{shared/_avatar :: avatar(name, photoRef)} — pass null/'' for photoRef to force initials.
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<span th:fragment="avatar(name, photoRef)" class="avatar" aria-hidden="true" th:title="${name}"
+      th:classappend="${photoRef != null and !photoRef.isEmpty()} ? 'avatar-photo' : ''"
+      th:style="'background: hsl(' + ${T(java.lang.Math).abs((name != null ? name : '?').hashCode()) % 360} + ', 46%, 42%)'">
+  <img th:if="${photoRef != null and !photoRef.isEmpty()}" class="avatar-img"
+       th:src="@{/media/avatar/{ref}(ref=${photoRef})}" alt="">
+  <th:block th:unless="${photoRef != null and !photoRef.isEmpty()}"
+            th:text="${name != null and !name.isEmpty()} ? ${#strings.toUpperCase(#strings.substring(name,0,1))} : '?'">A</th:block>
+</span>
+</body>
+</html>

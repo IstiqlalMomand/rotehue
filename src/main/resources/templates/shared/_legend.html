@@ -26,5 +26,17 @@
   </div>
 </div>
 
+<!-- Header popover: the accessible colour key for pages that show status colours (Step 1.3) —
+     replaces the always-on sidebar legend. A native <details> disclosure, keyboard-reachable. -->
+<details th:fragment="popover" class="legend-pop">
+  <summary class="btn btn-ghost btn-sm" title="Status colour key" aria-label="Show the status colour key">? Legend</summary>
+  <div class="legend-panel" role="group" aria-label="Status colour legend">
+    <div class="ls" th:each="s : ${T(com.rotahue.shared.readmodel.DayStatus).values()}">
+      <span class="d" th:classappend="${s.cssClass()}" aria-hidden="true"></span>
+      <span th:text="${s.icon() + ' ' + s.label()}">○ Status</span>
+    </div>
+  </div>
+</details>
+
 </body>
 </html>

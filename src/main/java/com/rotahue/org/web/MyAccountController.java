@@ -15,6 +15,7 @@
  */
 package com.rotahue.org.web;
 
+import java.io.IOException;
 import java.util.Set;
 import java.util.UUID;
 
@@ -24,13 +25,17 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.rotahue.identity.ChangePassword;
 import com.rotahue.identity.ChangePassword.ChangeOutcome;
 import com.rotahue.identity.CurrentUser;
+import com.rotahue.identity.ProfilePhotos;
 import com.rotahue.identity.SessionManager;
+import com.rotahue.identity.UserAdmin;
 import com.rotahue.org.EmployeeContracts;
+import com.rotahue.shared.error.DomainException;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -45,13 +50,17 @@ public class MyAccountController {
 	private final EmployeeContracts contracts;
 	private final ChangePassword changePassword;
 	private final SessionManager sessionManager;
+	private final ProfilePhotos photos;
+	private final UserAdmin userAdmin;
 
 	public MyAccountController(CurrentUser currentUser, EmployeeContracts contracts, ChangePassword changePassword,
-			SessionManager sessionManager) {
+			SessionManager sessionManager, ProfilePhotos photos, UserAdmin userAdmin) {
 		this.currentUser = currentUser;
 		this.contracts = contracts;
 		this.changePassword = changePassword;
 		this.sessionManager = sessionManager;
+		this.photos = photos;
+		this.userAdmin = userAdmin;
 	}
 
 	@GetMapping
@@ -63,7 +72,31 @@ public class MyAccountController {
 		model.addAttribute("schedulable", currentUser.isSchedulable());
 		// Contract hours only exist for schedulable staff; absent otherwise (rendered as "—").
 		model.addAttribute("contractHours", contracts.monthlyContractHours(Set.of(id)).get(id));
+		// Current photo (fresh, so it reflects an upload immediately); null = initials.
+		model.addAttribute("photoRef", userAdmin.profile(currentUser.storeId(), id).photoRef());
 		return "me/account";
+	}
+
+	/** Uploads the signed-in user's own profile photo (self-service; validated + downscaled). */
+	@PostMapping("/photo")
+	public String uploadPhoto(@RequestParam("photo") MultipartFile photo, RedirectAttributes ra) {
+		try {
+			photos.upload(currentUser.storeId(), currentUser.id(), photo.getBytes(), photo.getContentType());
+			ra.addFlashAttribute("saved", "Your photo has been updated.");
+		} catch (DomainException e) {
+			ra.addFlashAttribute("error", e.getMessage());
+		} catch (IOException e) {
+			ra.addFlashAttribute("error", "Could not read the uploaded file — please try again.");
+		}
+		return "redirect:/me/account";
+	}
+
+	/** Removes the signed-in user's own profile photo (back to initials). */
+	@PostMapping("/photo/remove")
+	public String removePhoto(RedirectAttributes ra) {
+		photos.clear(currentUser.storeId(), currentUser.id());
+		ra.addFlashAttribute("saved", "Your photo has been removed.");
+		return "redirect:/me/account";
 	}
 
 	@PostMapping("/password")

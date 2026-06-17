@@ -1,109 +1,94 @@
 <!DOCTYPE html>
 <!--
-  RotaHue — People admin (/settings/people, rotahue-roles-final §B). MANAGER-ONLY.
+  RotaHue — Employees admin (/settings/people, rotahue-roles-final §B). MANAGER-ONLY.
 
   List the store's staff and administer them: onboard an account, change a role, opt someone
   in/out of working shifts (schedulable + contract hours), and deactivate/reactivate. Assistant
-  managers never reach this screen (server-side 403). Each action is a small POST→redirect form.
+  managers never reach this screen (server-side 403).
+
+  Redesign: the roster is clean avatar + name rows; each row links to that person's profile page
+  (/settings/people/{id}), where all the management actions live. "Add new employee" opens the
+  invite form in a modal. Every endpoint is exactly as before; the invite now also accepts a few
+  optional profile fields (date of birth, contract type/dates).
 -->
-<html th:replace="~{layout/shell :: shell('People', 'people', ~{::content})}" xmlns:th="http://www.thymeleaf.org">
+<html th:replace="~{layout/shell :: shell('Employees', 'people', ~{::content})}" xmlns:th="http://www.thymeleaf.org">
 <body>
-<div th:fragment="content">
+<div th:fragment="content" x-data="{ invite:false }">
 
   <div class="head">
     <div>
-      <h1>People</h1>
-      <div class="sub" th:text="${store.name()} + ' · staff &amp; access'">Maple St. Store · staff &amp; access</div>
+      <h1>Employees</h1>
+      <div class="sub" th:text="${store.name()}">Maple St. Store</div>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary emp-add" type="button" x-on:click="invite = true">＋ Add new employee</button>
     </div>
   </div>
 
   <div class="note" th:if="${saved}"><span class="ic">✓</span><div th:text="${saved}">ok</div></div>
   <div class="note warn" th:if="${error}"><span class="ic">⚠</span><div th:text="${error}">error</div></div>
 
-  <!-- Roster: one row per user (any role, active + inactive). -->
-  <div class="card">
-    <table class="tbl">
-      <thead>
-        <tr><th>Name</th><th>Role</th><th>Works shifts</th><th>Status</th><th>Account</th></tr>
-      </thead>
-      <tbody>
-        <tr th:each="p : ${people}" th:style="${p.active()} ? '' : 'opacity:.55'">
-          <td>
-            <b th:text="${p.fullName()}">Alex Rivera</b>
-            <span th:if="${p.id() == meId}" class="pill pill-neutral" style="margin-left:6px">you</span>
-            <!-- Change the login email (manager-initiated, decision #3); saving signs the user out. -->
-            <form th:action="@{/settings/people/{id}/email(id=${p.id()})}" method="post"
-                  style="display:flex;gap:6px;align-items:center;margin-top:4px">
-              <input class="input mono" type="email" name="email" th:value="${p.email()}"
-                     style="width:210px;padding:4px 8px;font-size:12px" required>
-              <button class="btn btn-ghost btn-sm" type="submit">Save email</button>
-            </form>
-          </td>
-          <!-- Change role (e.g. promote an employee to assistant manager). -->
-          <td>
-            <form th:action="@{/settings/people/{id}/role(id=${p.id()})}" method="post"
-                  style="display:inline-flex;gap:6px;align-items:center">
-              <select class="input" name="role" style="width:auto;padding:5px 8px">
-                <option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${r == p.role()}">EMPLOYEE</option>
-              </select>
-              <button class="btn btn-ghost btn-sm" type="submit">Set</button>
-            </form>
-          </td>
-          <!-- Schedulable opt-in + contract hours. -->
-          <td>
-            <form th:action="@{/settings/people/{id}/schedulable(id=${p.id()})}" method="post"
-                  style="display:inline-flex;gap:6px;align-items:center">
-              <label style="display:inline-flex;gap:4px;align-items:center;font-size:12px">
-                <input type="checkbox" name="schedulable" value="true" th:checked="${p.schedulable()}"> works</label>
-              <input class="input" type="number" name="contractHours" min="1" max="300" placeholder="hrs"
-                     th:value="${p.contractHours()}" style="width:62px;padding:5px 6px">
-              <button class="btn btn-ghost btn-sm" type="submit">Save</button>
-            </form>
-          </td>
-          <td>
-            <!-- Three mutually-exclusive states: deactivated, awaiting first password, or live. -->
-            <span th:if="${!p.active()}" class="pill pill-neutral">Inactive</span>
-            <span th:if="${p.active() and p.pending()}" class="pill pill-pending">Pending invite</span>
-            <span th:if="${p.active() and !p.pending()}" class="pill pill-pub">Active</span>
-          </td>
-          <!-- Re-send a pending invitation, and deactivate / reactivate (soft delete; preserves history). -->
-          <td>
-            <form th:if="${p.active() and p.pending()}"
-                  th:action="@{/settings/people/{id}/resend(id=${p.id()})}" method="post"
-                  style="display:inline;margin-right:4px">
-              <button class="btn btn-sm btn-ghost" type="submit">Resend invite</button>
-            </form>
-            <form th:action="@{/settings/people/{id}/active(id=${p.id()})}" method="post" style="display:inline">
-              <input type="hidden" name="active" th:value="${!p.active()}">
-              <button class="btn btn-sm" th:classappend="${p.active()} ? 'btn-danger' : 'btn-primary'"
-                      type="submit" th:text="${p.active()} ? 'Deactivate' : 'Reactivate'">Deactivate</button>
-            </form>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+  <!-- Roster: one clean row per person; the whole row links to their profile page. -->
+  <div class="emp-list">
+    <a class="emp-card emp-card-link" th:each="p : ${people}" th:classappend="${p.active()} ? '' : 'is-inactive'"
+       th:href="@{/settings/people/{id}(id=${p.id()})}">
+      <span th:replace="~{shared/_avatar :: avatar(${p.fullName()}, ${p.photoRef()})}"></span>
+      <span class="emp-id">
+        <span class="emp-name" th:text="${p.fullName()}">Alex Rivera</span>
+        <span th:if="${p.id() == meId}" class="pill pill-neutral" style="margin-left:6px">you</span>
+        <span class="emp-meta" th:text="${p.role()} + (${p.schedulable()} ? ' · ' + ${p.contractHours()} + 'h / month' : ' · not scheduled')">EMPLOYEE · 120h / month</span>
+      </span>
+      <span class="emp-status">
+        <span class="st-dot" th:classappend="${!p.active()} ? 'st-inactive' : (${p.pending()} ? 'st-pending' : 'st-active')"></span>
+        <span th:if="${!p.active()}" class="pill pill-neutral">Inactive</span>
+        <span th:if="${p.active() and p.pending()}" class="pill pill-pending">Pending invite</span>
+        <span th:if="${p.active() and !p.pending()}" class="pill pill-pub">Active</span>
+      </span>
+      <span class="emp-chevron" aria-hidden="true">›</span>
+    </a>
+    <div class="caption-note" th:if="${people.isEmpty()}">No staff yet — add your first employee.</div>
   </div>
 
-  <!-- Onboard a new account. A schedulable hire needs a contract-hours target. -->
-  <div class="card card-pad" style="margin-top:16px">
-    <div class="card-title">＋ Invite a person</div>
-    <div class="card-sub" style="margin-bottom:12px">They'll get an email with a secure link to set their own password. No password is set here.</div>
-    <form th:action="@{/settings/people}" method="post" class="grid-2">
-      <div class="field"><label>Full name</label><input class="input" name="fullName" required></div>
-      <div class="field"><label>Email</label><input class="input" type="email" name="email" required></div>
-      <div class="field"><label>Role</label>
-        <select class="input" name="role">
-          <option th:each="r : ${roles}" th:value="${r}" th:text="${r}">EMPLOYEE</option>
-        </select>
+  <!-- Invite modal — opens from "Add new employee"; same endpoint + behaviour as before, restyled. -->
+  <div class="emp-backdrop" x-show="invite" x-cloak x-on:click.self="invite = false" x-on:keydown.escape.window="invite = false">
+    <div class="emp-modal" role="dialog" aria-modal="true" aria-label="Add a new employee">
+      <div class="emp-modal-head">
+        <h2>Add new employee</h2>
+        <button class="btn btn-ghost btn-sm" type="button" x-on:click="invite = false" aria-label="Close">✕</button>
       </div>
-      <div class="field">
-        <label style="display:inline-flex;gap:6px;align-items:center">
-          <input type="checkbox" name="schedulable" value="true" checked> Works shifts (schedulable)</label>
-      </div>
-      <div class="field"><label>Monthly contract hours <span class="hint">— if they work shifts</span></label>
-        <input class="input" type="number" name="contractHours" min="1" max="300" placeholder="e.g. 120"></div>
-      <div class="field" style="align-self:end"><button class="btn btn-primary" type="submit">Send invite</button></div>
-    </form>
+      <p class="card-sub" style="margin-bottom:14px">They'll get an email with a secure link to set their own password — no password is set here.</p>
+      <form th:action="@{/settings/people}" method="post" class="grid-2">
+        <div class="field"><label>Full name</label><input class="input" name="fullName" required></div>
+        <div class="field"><label>Email</label><input class="input" type="email" name="email" required></div>
+        <div class="field"><label>Role</label>
+          <select class="input" name="role">
+            <option th:each="r : ${roles}" th:value="${r}" th:text="${r}">EMPLOYEE</option>
+          </select>
+        </div>
+        <div class="field">
+          <label style="display:inline-flex;gap:6px;align-items:center;margin-top:24px">
+            <input type="checkbox" name="schedulable" value="true" checked> Works shifts (schedulable)</label>
+        </div>
+        <div class="field"><label>Monthly contract hours <span class="hint">— if they work shifts</span></label>
+          <input class="input" type="number" name="contractHours" min="1" max="300" placeholder="e.g. 120"></div>
+        <div class="field"><label>Contract type <span class="hint">— optional</span></label>
+          <select class="input" name="contractType">
+            <option value="">—</option>
+            <option th:each="t : ${ {'PERMANENT','FIXED_TERM','WERKSTUDENT','MINIJOB'} }" th:value="${t}" th:text="${t}">PERMANENT</option>
+          </select>
+        </div>
+        <div class="field"><label>Date of birth <span class="hint">— optional</span></label>
+          <input class="input" type="date" name="dateOfBirth"></div>
+        <div class="field"><label>Contract start <span class="hint">— optional</span></label>
+          <input class="input" type="date" name="contractStart"></div>
+        <div class="field"><label>Contract end <span class="hint">— if fixed-term</span></label>
+          <input class="input" type="date" name="contractEnd"></div>
+        <div class="field" style="grid-column:1 / -1; text-align:right; margin-top:4px">
+          <button class="btn btn-ghost" type="button" x-on:click="invite = false">Cancel</button>
+          <button class="btn btn-primary" type="submit">Send invite</button>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
 </body>

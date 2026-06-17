@@ -13,6 +13,7 @@
  */
 package com.rotahue.identity;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -52,8 +53,31 @@ public class UserAdmin {
 	public List<StaffView> staff(UUID storeId) {
 		return users.findByStoreIdOrderByFullNameAsc(storeId).stream()
 				.map(u -> new StaffView(u.getId(), u.getFullName(), u.getEmail(), u.getRole(),
-						u.isSchedulable(), u.isActive(), u.getStatus()))
+						u.isSchedulable(), u.isActive(), u.getStatus(), u.getPhotoRef()))
 				.toList();
+	}
+
+	/**
+	 * @return the detailed profile of one user in the store (for the profile page, Step 3)
+	 * @throws NotFoundException  if no such user
+	 * @throws ForbiddenException if the user is not in this store
+	 */
+	@Transactional(readOnly = true)
+	public UserProfileView profile(UUID storeId, UUID userId) {
+		User u = requireInStore(storeId, userId);
+		return new UserProfileView(u.getId(), u.getFullName(), u.getEmail(), u.getRole(), u.isSchedulable(),
+				u.isActive(), u.getStatus(), u.getDateOfBirth(), u.getContractType(), u.getContractStart(),
+				u.getContractEnd(), u.getPhotoRef());
+	}
+
+	/**
+	 * Sets the optional HR profile fields (Step 3). Every argument is optional; passing {@code null}
+	 * clears that field. Nothing here is required, so this never rejects an otherwise valid account.
+	 */
+	public void updateProfile(UUID storeId, UUID userId, LocalDate dateOfBirth, String contractType,
+			LocalDate contractStart, LocalDate contractEnd) {
+		String type = (contractType == null || contractType.isBlank()) ? null : contractType.strip();
+		requireInStore(storeId, userId).updateProfile(dateOfBirth, type, contractStart, contractEnd);
 	}
 
 	/**
@@ -130,6 +154,19 @@ public class UserAdmin {
 	/** Opts a user in/out of being a working/schedulable staff member (rotahue-roles-final §A). */
 	public void setSchedulable(UUID storeId, UUID userId, boolean schedulable) {
 		requireInStore(storeId, userId).setSchedulable(schedulable);
+	}
+
+	/**
+	 * Sets (or clears, with {@code null}) a user's stored profile-photo reference (Step 3c).
+	 *
+	 * @return the PREVIOUS reference, or {@code null} if none — so the caller can delete the file it
+	 *         replaced once the new one is safely stored
+	 */
+	public String setPhoto(UUID storeId, UUID userId, String ref) {
+		User u = requireInStore(storeId, userId);
+		String previous = u.getPhotoRef();
+		u.setPhotoRef(ref);
+		return previous;
 	}
 
 	/** Issues a fresh INVITE token and emails the set-password link. */

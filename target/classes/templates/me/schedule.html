@@ -22,6 +22,7 @@
       <a class="btn btn-ghost btn-sm" th:href="@{/me/schedule(month=${cal.nextMonth()})}">›</a>
       <a class="btn btn-ghost btn-sm" th:href="@{/me/schedule/week}">Week view</a>
       <a class="btn btn-ghost btn-sm" th:href="@{/me/sick}">＋ Report sick</a>
+      <div th:replace="~{shared/_legend :: popover}"></div>
     </div>
   </div>
 

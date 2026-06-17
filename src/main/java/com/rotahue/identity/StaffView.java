@@ -17,7 +17,8 @@ import java.util.UUID;
  * @param schedulable whether they work shifts (rotahue-roles-final §A)
  * @param active      whether the account may log in (soft-delete flag)
  * @param status      the credential lifecycle: INVITED (awaiting first password) or ACTIVE
+ * @param photoRef    stored profile-photo reference, or {@code null} (the list falls back to initials)
  */
 public record StaffView(UUID id, String fullName, String email, Role role, boolean schedulable, boolean active,
-		AccountStatus status) {
+		AccountStatus status, String photoRef) {
 }

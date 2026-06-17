@@ -39,6 +39,22 @@
   --radius-sm:9px;
   --shadow:0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.18);
   --shadow-sm:0 1px 2px rgba(15,23,42,.06);
+  --shadow-pop:0 10px 30px -8px rgba(15,23,42,.22);
+
+  /* Radius scale (8–12px soft corners) */
+  --radius-md:11px;
+
+  /* Spacing scale */
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px;
+
+  /* Type scale */
+  --fs-1:11px; --fs-2:12.5px; --fs-3:14px; --fs-4:16px; --fs-5:20px; --fs-6:26px;
+
+  /* Motion — calm 150–200ms ease micro-interactions */
+  --t-fast:120ms ease; --t:170ms ease;
+
+  /* Nav shell widths (collapsible sidebar) */
+  --nav-w:232px; --nav-w-rail:64px;
 }
 
 /* ================================== Base / reset ================================== */
@@ -55,7 +71,8 @@ a { color:var(--accent); text-decoration:none; }
 [x-cloak] { display:none !important; }     /* hide Alpine-managed elements until Alpine initialises */
 
 /* ============================ Layout: the app shell ============================ */
-.app { display:grid; grid-template-columns:212px 1fr; min-height:100vh; }
+.app { display:grid; grid-template-columns:var(--nav-w) 1fr; min-height:100vh; transition:grid-template-columns var(--t); }
+.app.nav-collapsed { grid-template-columns:var(--nav-w-rail) 1fr; }
 
 /* Dark sidebar — the 20% structure colour, framing the colourful schedule like a gallery wall */
 .side { background:var(--sidebar); padding:18px 13px; color:#fff; display:flex; flex-direction:column; }
@@ -84,6 +101,123 @@ a { color:var(--accent); text-decoration:none; }
 .side .logout button { width:100%; background:transparent; color:#94A3B8; border:1px solid rgba(148,163,184,.25);
   border-radius:8px; padding:8px; font-family:Inter; font-weight:600; font-size:12px; cursor:pointer; }
 .side .logout button:hover { color:#fff; border-color:rgba(148,163,184,.5); }
+
+/* ---- Collapsible sidebar (Step 1): smooth hover + the icon-rail state ---- */
+.nav-item, .nav-toggle, .side .logout button { transition:background var(--t-fast), color var(--t-fast); }
+.nav-item.active { box-shadow:inset 2px 0 0 #5EEAD4; }   /* clearer active marker */
+.nav-toggle { margin-left:auto; background:transparent; border:none; color:#94A3B8; cursor:pointer;
+  font-size:18px; line-height:1; padding:4px 7px; border-radius:8px;
+  transition:background var(--t-fast), color var(--t-fast), transform var(--t); }
+.nav-toggle:hover { background:rgba(148,163,184,.14); color:#fff; }
+.side .logout button .ni { margin-right:6px; }
+
+/* Collapsed: icons only — labels, captions, wordmark and names hide; tooltips come from title="" */
+.app.nav-collapsed .side { padding:18px 8px; }
+.app.nav-collapsed .nav-label,
+.app.nav-collapsed .nav-cap,
+.app.nav-collapsed .brand .dots,
+.app.nav-collapsed .brand .wm,
+.app.nav-collapsed .who .nm,
+.app.nav-collapsed .nav-item .badge,
+.app.nav-collapsed .logout .lbl { display:none; }
+.app.nav-collapsed .nav-item { justify-content:center; gap:0; padding:10px 0; }
+.app.nav-collapsed .nav-item .ni { width:auto; }
+.app.nav-collapsed .brand { justify-content:center; padding:4px 0 14px; }
+.app.nav-collapsed .nav-toggle { margin:0; transform:rotate(180deg); }
+.app.nav-collapsed .who { justify-content:center; padding:10px 0 2px; }
+.app.nav-collapsed .logout button { padding:8px 0; }
+.app.nav-collapsed .logout button .ni { margin-right:0; }
+
+/* Legend popover — relocated out of the sidebar into grid/calendar headers (Step 1.3) */
+.legend-pop { position:relative; display:inline-block; }
+.legend-pop > summary { list-style:none; cursor:pointer; }
+.legend-pop > summary::-webkit-details-marker { display:none; }
+.legend-pop > summary::marker { content:""; }
+.legend-pop .legend-panel { position:absolute; right:0; top:calc(100% + 6px); z-index:40; min-width:190px;
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); padding:8px 12px;
+  box-shadow:var(--shadow-pop); }
+.legend-pop .legend-panel .ls { display:flex; align-items:center; gap:8px; font-size:var(--fs-2); color:var(--text-2); padding:3px 0; }
+.legend-pop .legend-panel .ls .d { width:11px; height:11px; border-radius:3px; flex:none; }
+
+/* ============================ Avatar (Step 2, reused everywhere) ============================ */
+.avatar { width:38px; height:38px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+  color:#fff; font-weight:700; font-size:14px; line-height:1; flex:none; text-transform:uppercase;
+  background-size:cover; background-position:center; }
+
+/* ============================ Employees list (Step 2) ============================ */
+.emp-list { display:flex; flex-direction:column; gap:8px; }
+.emp-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md);
+  transition:transform var(--t), box-shadow var(--t), border-color var(--t); }
+.emp-card:not([open]):hover { transform:translateY(-1px); box-shadow:var(--shadow-sm); border-color:var(--border-strong); }
+.emp-card[open] { border-color:var(--border-strong); box-shadow:var(--shadow); }
+.emp-card.is-inactive { opacity:.6; }
+.emp-summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:12px; padding:11px 16px; }
+.emp-summary::-webkit-details-marker { display:none; }
+.emp-summary::marker { content:""; }
+.emp-id { flex:1; min-width:0; }
+.emp-name { font-weight:600; font-size:var(--fs-3); color:var(--text); }
+.emp-meta { display:block; font-size:var(--fs-2); color:var(--text-muted); margin-top:1px; }
+.emp-status { display:flex; align-items:center; gap:8px; flex:none; }
+.st-dot { width:8px; height:8px; border-radius:50%; flex:none; }
+.st-active { background:var(--green); } .st-pending { background:var(--amber); } .st-inactive { background:var(--text-muted); }
+.emp-detail { padding:6px 16px 16px; border-top:1px solid var(--border); display:grid; gap:12px; }
+.emp-field { display:grid; grid-template-columns:120px 1fr; align-items:center; gap:12px; }
+.emp-field > label { font-size:var(--fs-2); font-weight:600; color:var(--text-2); }
+.emp-field-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.emp-add { transition:transform var(--t), box-shadow var(--t); }
+.emp-add:hover { transform:translateY(-1px); box-shadow:var(--shadow); }
+
+/* Invite modal (Step 2/3c) — Alpine-toggled, same endpoint */
+.emp-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.45); z-index:80;
+  display:flex; align-items:flex-start; justify-content:center; padding:56px 16px; }
+.emp-modal { background:var(--surface); border-radius:var(--radius); box-shadow:var(--shadow-pop);
+  width:100%; max-width:560px; padding:20px 22px; }
+.emp-modal-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+.emp-modal-head h2 { font-size:var(--fs-5); font-weight:700; }
+@media (max-width:560px) { .emp-field { grid-template-columns:1fr; } }
+
+/* Employees list rows as profile links (Step 3b) + the profile page layout. */
+.emp-card-link { display:flex; align-items:center; gap:12px; padding:11px 16px; text-decoration:none; color:inherit;
+	transition:transform var(--t), box-shadow var(--t), border-color var(--t); }
+.emp-card-link:hover { transform:translateY(-1px); box-shadow:var(--shadow-sm); border-color:var(--border-strong); }
+.emp-chevron { flex:none; color:var(--text-muted); font-size:20px; line-height:1; }
+.back-link { display:inline-block; font-size:var(--fs-2); color:var(--text-muted); text-decoration:none; margin-bottom:4px; }
+.back-link:hover { color:var(--text-2); }
+.profile-banner { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+.profile-banner .avatar { width:52px; height:52px; font-size:18px; }
+.profile-id { flex:1; min-width:0; }
+.profile-name { display:flex; align-items:center; gap:8px; font-family:'Plus Jakarta Sans'; font-weight:700; font-size:var(--fs-5); }
+.profile-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:14px; align-items:start; }
+.profile-grid .field { margin-bottom:14px; }
+.profile-grid .field:last-child { margin-bottom:0; }
+
+/* Avatar photo variant (Step 3c) — show the uploaded image, cropped into the circle. */
+.avatar { overflow:hidden; }
+.avatar-img { width:100%; height:100%; object-fit:cover; display:block; }
+.avatar.avatar-photo { background:var(--border); }
+
+/* Profile page: two-column layout — photo/identity sidebar + stacked detail cards (Step 3c). */
+.profile-cols { display:grid; grid-template-columns:280px 1fr; gap:16px; align-items:start; max-width:1040px; }
+.profile-side { display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px; }
+.profile-side .avatar { width:88px; height:88px; font-size:34px; margin-bottom:4px; }
+.profile-side .profile-name { justify-content:center; }
+.profile-main { display:flex; flex-direction:column; gap:14px; }
+.profile-main .field { margin-bottom:14px; }
+.profile-main .field:last-child { margin-bottom:0; }
+.profile-rule { width:100%; border:0; border-top:1px solid var(--border); margin:14px 0 4px; }
+.profile-account { width:100%; display:flex; flex-direction:column; gap:8px; }
+
+/* File input + Upload button (no inline JS — CSP-safe). */
+.photo-form { margin-top:8px; width:100%; }
+.photo-input { font-size:var(--fs-2); max-width:100%; color:var(--text-2); }
+.photo-input::file-selector-button { font:inherit; padding:5px 10px; margin-right:8px; border-radius:6px;
+	border:1px solid var(--border); background:var(--surface); color:var(--text-2); cursor:pointer; }
+.photo-input::file-selector-button:hover { border-color:var(--border-strong); }
+.link-danger { background:none; border:0; padding:0; color:var(--red-tx, #dc2626); font-size:var(--fs-2); cursor:pointer; text-decoration:underline; }
+.link-danger:hover { opacity:.8; }
+.account-photo { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.account-photo .avatar { width:64px; height:64px; font-size:24px; }
+@media (max-width:720px) { .profile-cols { grid-template-columns:1fr; } }
 
 .main { background:var(--bg); padding:22px 24px; overflow:auto; }
 
@@ -176,6 +310,25 @@ a { color:var(--accent); text-decoration:none; }
 @media (hover: none) {
   .roster td[role="gridcell"] .cell-controls { max-height:120px; opacity:1; margin-top:4px; }
 }
+
+/* Accessibility: visually hidden, still announced by screen readers (Step 4). */
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
+  clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+/* Segmented control — the week navigator (Step 4). */
+.seg { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:var(--surface); }
+.seg-btn { display:inline-flex; align-items:center; justify-content:center; min-width:34px; padding:5px 12px;
+  font-size:13px; font-weight:600; color:var(--text-2); text-decoration:none; border-left:1px solid var(--border);
+  transition:background var(--t-fast), color var(--t-fast); }
+.seg-btn:first-child { border-left:0; }
+.seg-btn:hover { background:#F1F5F9; color:var(--text); }
+.seg-btn.is-active { background:var(--accent); color:#fff; }
+
+/* Published vs draft on an assigned grid cell: a subtle corner dot, not a text badge (Step 4). */
+.cell { position:relative; }
+.cell-flag { position:absolute; top:3px; right:3px; width:7px; height:7px; border-radius:50%; box-sizing:border-box; }
+.flag-live { background:var(--green); }
+.flag-draft { background:transparent; border:1.5px solid var(--amber); }
 
 /* ================================== Stats ================================== */
 .stats { display:flex; gap:12px; flex-wrap:wrap; margin:14px 0; }
@@ -314,7 +467,15 @@ a { color:var(--accent); text-decoration:none; }
 
 /* ================================== Responsive (§4.5) ================================== */
 @media (max-width:860px) {
-  .app { grid-template-columns:1fr; }
-  .side { display:none; }              /* nav collapses; main scrolls (grid scrolls horizontally) */
+  /* Sidebar falls back to the always-usable icon rail (nav stays reachable, unlike a hidden bar). */
+  .app, .app.nav-collapsed { grid-template-columns:var(--nav-w-rail) 1fr; }
+  .side { padding:18px 8px; }
+  .side .nav-label, .side .nav-cap, .side .brand .dots, .side .brand .wm,
+  .side .who .nm, .side .nav-item .badge, .side .logout .lbl { display:none; }
+  .side .nav-item { justify-content:center; gap:0; padding:10px 0; }
+  .side .nav-item .ni { width:auto; }
+  .side .brand { justify-content:center; padding:4px 0 14px; }
+  .side .who { justify-content:center; padding:10px 0 2px; }
+  .side .logout button { padding:8px 0; }
   .grid-2 { grid-template-columns:1fr; }
 }

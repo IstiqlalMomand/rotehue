@@ -16,6 +16,7 @@ package com.rotahue.scheduling.web;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
@@ -125,6 +126,10 @@ public class WeekGridController {
 		model.addAttribute("weekEnd", weekEnd);
 		model.addAttribute("prevDate", weekStart.minusDays(7));
 		model.addAttribute("nextDate", weekStart.plusDays(7));
+		// Human-readable week indicator for the header (e.g. "8 Jun – 14 Jun 2026").
+		model.addAttribute("weekLabel", weekStart.format(DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH))
+				+ " – " + weekEnd.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)));
+		model.addAttribute("thisWeek", weekStart.equals(today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))));
 		return "team/week";
 	}
 

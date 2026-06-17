@@ -29,6 +29,45 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
+  // 5) Sidebar collapse (Step 1) — toggle the icon rail and remember the choice across pages.
+  //    Presentation only: it adds/removes a CSS class; no nav item or route changes.
+  var app = document.querySelector('.app');
+  if (app) {
+    try {
+      if (localStorage.getItem('rotahue.navCollapsed') === '1') {
+        app.classList.add('nav-collapsed');
+      }
+    } catch (e) { /* private mode / storage disabled — just skip persistence */ }
+    var navToggle = document.querySelector('[data-nav-toggle]');
+    if (navToggle) {
+      navToggle.addEventListener('click', function () {
+        var collapsed = app.classList.toggle('nav-collapsed');
+        navToggle.setAttribute('title', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+        try { localStorage.setItem('rotahue.navCollapsed', collapsed ? '1' : '0'); } catch (e) { /* ignore */ }
+      });
+    }
+  }
+
+  // 6) Profile photo size guard (Step 3c) — reject an over-limit image BEFORE it is sent, so the
+  //    user gets an instant native validation message instead of a server 413 error page (the
+  //    size limit is enforced during multipart parsing, too early for an inline flash). The
+  //    server enforces the same cap as the backstop. CSP-safe: delegated listener, no inline JS.
+  var MAX_PHOTO_BYTES = 10 * 1024 * 1024; // keep in sync with spring.servlet.multipart.max-file-size
+  document.addEventListener('change', function (evt) {
+    var input = evt.target;
+    if (!input || typeof input.matches !== 'function' || !input.matches('input.photo-input[type="file"]')) {
+      return;
+    }
+    var file = input.files && input.files[0];
+    if (file && file.size > MAX_PHOTO_BYTES) {
+      input.setCustomValidity('That image is ' + (file.size / 1048576).toFixed(1)
+        + ' MB — please choose one under 10 MB.');
+      input.reportValidity();
+    } else {
+      input.setCustomValidity(''); // clear any previous error so a valid file can submit
+    }
+  });
+
   initGridKeyboardNav(document);
 });
 

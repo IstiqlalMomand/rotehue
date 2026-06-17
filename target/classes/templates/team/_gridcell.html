@@ -24,11 +24,14 @@
     <span class="ico" aria-hidden="true" th:text="${cell.view().storeClosed()} ? '⊘' : ${cell.view().status().icon()}">○</span>
     <span class="lbl" th:text="${cell.view().label()}">—</span>
 
-    <!-- Live (published, staff-visible) vs Draft (hidden) — editing a Live cell notifies the person. -->
-    <span th:if="${cell.assigned()}" class="pill"
-          th:classappend="${cell.published()} ? 'pill-pub' : 'pill-draft'"
-          th:text="${cell.published()} ? 'Live' : 'Draft'"
-          style="font-size:9px;padding:1px 5px;margin-left:4px">Draft</span>
+    <!-- Published (staff-visible) vs draft (hidden): a subtle corner dot rather than a text badge,
+         to keep the grid calm. Screen readers still get the word via the visually-hidden label, and
+         the tooltip spells it out; editing a published cell notifies the affected person server-side. -->
+    <span th:if="${cell.assigned()}" class="cell-flag"
+          th:classappend="${cell.published()} ? 'flag-live' : 'flag-draft'"
+          th:title="${cell.published()} ? 'Published — visible to staff' : 'Draft — not yet published'">
+      <span class="sr-only" th:text="${cell.published()} ? 'Published' : 'Draft'">Draft</span>
+    </span>
 
     <!-- Assigned (🟩): set exact times + unassign — revealed on hover/focus to keep the grid calm. -->
     <div th:if="${cell.editable() and cell.assigned()}" class="cell-controls" style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">
